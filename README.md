@@ -21,7 +21,7 @@ One page, eight sections, each presented as a file in the explorer:
 | `about.md` | What the work is |
 | `experience.ts` | Halma plc, Halma intern, Barclays |
 | `projects.json` | 19 projects with filters, live demos and source links |
-| `open-source.md` | 5 maintained packages, and 162 pull requests merged upstream |
+| `open-source.md` | 5 maintained packages, and 161 pull requests merged upstream |
 | `skills.yaml` | Seven groups, AI and LLM systems first |
 | `education.log` | Degree and recognition |
 | `contact.css` | Email, phone, LinkedIn, GitHub, resume |

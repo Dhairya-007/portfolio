@@ -599,8 +599,8 @@ export class PortfolioComponent implements OnInit, OnDestroy {
 
   // ---------------------------------------------------------- open source
   /** Counts come from the GitHub search API, merged pull requests only. */
-  readonly upstreamMerged = 162;
-  readonly upstreamOpen = 17;
+  readonly upstreamMerged = 161;
+  readonly upstreamOpen = 15;
 
   readonly libraries: Library[] = [
     {
