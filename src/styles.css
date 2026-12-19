@@ -1,116 +1,157 @@
-/* Global styles + F1 team theming ------------------------------------------ */
+/* Global reset + Tokyo Night ------------------------------------------------
+   The palette is the Tokyo Night editor theme, used at its real values so the
+   page reads as the editor it is imitating rather than an approximation.
+   -------------------------------------------------------------------------- */
 
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* --------------------------------------------------------------------------
-   Team themes.
-   Every colour the portfolio paints with comes from these four slots:
-     --bg-deep / --bg-mid   the page gradient and panel backgrounds
-     --accent               the primary team colour (borders, glows, CTAs)
-     --accent-2            the secondary team colour (titles, highlights)
-   The *-rgb twins exist so component CSS can do rgba(var(--accent-rgb), .4).
-   Default (no data-team attribute) is Red Bull, so SSR renders correctly
-   before any JS runs.
-   -------------------------------------------------------------------------- */
-:root,
-:root[data-team='redbull'] {
-  --bg-deep: #0a0e27;
-  --bg-deep-rgb: 10, 14, 39;
-  --bg-mid: #1a1f3a;
-  --accent: #ff1800;
-  --accent-rgb: 255, 24, 0;
-  --accent-soft: #ff5a2b;
-  --accent-bright: #ff6a4d;
-  --accent-2: #ffd700;
-  --accent-2-rgb: 255, 215, 0;
-  --text-strong: #e4e7f1;
-  --text-mid: #d1d5db;
-  --text-dim: #9ca3af;
-  --text-faint: #6b7280;
-  --text-steel: #b9c0d4;
-  --live: #4ade80;
-  --live-rgb: 74, 222, 128;
+:root {
+  /* Tokyo Night — surfaces */
+  --tn-bg: #1a1b26;
+  /* editor */
+  --tn-bg-dark: #16161e;
+  /* sidebar, status bar, title bar */
+  --tn-bg-darker: #101014;
+  /* page behind the window */
+  --tn-bg-highlight: #292e42;
+  /* selected line, hover */
+  --tn-bg-float: #1f2335;
+  /* tabs, panels, cards */
+  --tn-border: #1b1e2e;
+  --tn-border-light: #2f344d;
+  --tn-gutter: #3b4261;
+
+  /* Tokyo Night — foreground */
+  --tn-fg: #c0caf5;
+  --tn-fg-dark: #a9b1d6;
+  --tn-comment: #565f89;
+  --tn-dark3: #545c7e;
+  --tn-dark5: #737aa2;
+  --tn-terminal-black: #414868;
+
+  /* Tokyo Night — syntax */
+  --tn-blue: #7aa2f7;
+  --tn-cyan: #7dcfff;
+  --tn-blue1: #2ac3de;
+  --tn-blue5: #89ddff;
+  --tn-magenta: #bb9af7;
+  --tn-purple: #9d7cd8;
+  --tn-green: #9ece6a;
+  --tn-teal: #73daca;
+  --tn-orange: #ff9e64;
+  --tn-yellow: #e0af68;
+  --tn-red: #f7768e;
+
+  --tn-blue-rgb: 122, 162, 247;
+  --tn-magenta-rgb: 187, 154, 247;
+  --tn-teal-rgb: 115, 218, 202;
+
+  /* Fonts */
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo,
+    Consolas, 'Liberation Mono', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  /* Editor chrome metrics */
+  --titlebar-h: 38px;
+  --menubar-h: 30px;
+  --tabbar-h: 36px;
+  --breadcrumb-h: 28px;
+  --statusbar-h: 24px;
+  --activitybar-w: 48px;
+  --sidebar-w: 236px;
 }
 
-:root[data-team='mercedes'] {
-  --bg-deep: #05121a;
-  --bg-deep-rgb: 5, 18, 26;
-  --bg-mid: #0e2730;
-  --accent: #00d2be;
-  --accent-rgb: 0, 210, 190;
-  --accent-soft: #3ce8d6;
-  --accent-bright: #7ff5e9;
-  --accent-2: #c8ced8;
-  --accent-2-rgb: 200, 206, 216;
-  --text-strong: #e8eef2;
-  --text-mid: #ccd6dc;
-  --text-dim: #8fa3ab;
-  --text-faint: #65787f;
-  --text-steel: #a9bcc4;
-  --live: #4ade80;
-  --live-rgb: 74, 222, 128;
-}
-
-:root[data-team='ferrari'] {
-  --bg-deep: #14050a;
-  --bg-deep-rgb: 20, 5, 10;
-  --bg-mid: #2d070e;
-  --accent: #ff2800;
-  --accent-rgb: 255, 40, 0;
-  --accent-soft: #ff6038;
-  --accent-bright: #ff8a66;
-  --accent-2: #fff200;
-  --accent-2-rgb: 255, 242, 0;
-  --text-strong: #f4e9e6;
-  --text-mid: #e0cfcb;
-  --text-dim: #ac9894;
-  --text-faint: #7d6b68;
-  --text-steel: #c9b4b0;
-  --live: #4ade80;
-  --live-rgb: 74, 222, 128;
-}
-
-:root[data-team='mclaren'] {
-  --bg-deep: #120c06;
-  --bg-deep-rgb: 18, 12, 6;
-  --bg-mid: #24180b;
-  --accent: #ff8000;
-  --accent-rgb: 255, 128, 0;
-  --accent-soft: #ffa23d;
-  --accent-bright: #ffbd70;
-  --accent-2: #47c7fc;
-  --accent-2-rgb: 71, 199, 252;
-  --text-strong: #f2ece4;
-  --text-mid: #ded5c8;
-  --text-dim: #a89d8d;
-  --text-faint: #7a7063;
-  --text-steel: #c2b8a8;
-  --live: #4ade80;
-  --live-rgb: 74, 222, 128;
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background: var(--tn-bg-darker);
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg-deep);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  background: var(--tn-bg-darker);
+  color: var(--tn-fg);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-html {
-  scroll-behavior: smooth;
+h1,
+h2,
+h3,
+h4 {
+  color: var(--tn-fg);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
-/* Colours cross-fade when the team changes instead of snapping. */
-@media (prefers-reduced-motion: no-preference) {
-  body {
-    transition: background-color 420ms ease;
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+ul {
+  list-style: none;
+}
+
+::selection {
+  background: rgba(var(--tn-blue-rgb), 0.3);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 1px solid var(--tn-blue);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Editor-style scrollbars, so the illusion holds when the content scrolls. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2d3250;
+  border: 3px solid var(--tn-bg);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--tn-gutter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

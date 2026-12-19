@@ -1,78 +1,72 @@
-# Portfolio — Dhairya Oza
+# Portfolio: Dhairya Oza
 
-My personal site, built as a Formula 1 pit wall: live telemetry panels either side, and a
-Formula 1 car in the middle that you can drag to rotate.
+My personal site, built as a VS Code window in the Tokyo Night theme. The explorer
+lists the page's sections as files, the tab and breadcrumb follow whichever one you
+are reading, and the status bar reports the open file's language.
 
 **Live:** [dhairyaoza007.netlify.app](https://dhairyaoza007.netlify.app)
 
-Angular 20 · Three.js · zoneless change detection · server-side rendering · Netlify
+Angular 20, zoneless change detection, server-side rendering, Netlify. No UI framework
+and no 3D dependency.
 
 ---
 
-## What's in it
+## What is in it
 
-A single page, seven sections: hero, about and education, work experience, projects, skills,
-achievements and contact. Projects carry live demo and source links, and filter by category.
+One page, seven sections, each presented as a file in the explorer:
 
-### The car
+| File | Section |
+| --- | --- |
+| `home.tsx` | Name, positioning, pitch, headline metrics |
+| `about.md` | What the work is |
+| `experience.ts` | Halma plc, Halma intern, Barclays |
+| `projects.json` | 19 projects with filters, live demos and source links |
+| `skills.yaml` | Seven groups, AI and LLM systems first |
+| `education.log` | Degree and recognition |
+| `contact.css` | Email, phone, LinkedIn, GitHub, resume |
 
-The centrepiece is a Formula 1 car built entirely from Three.js primitives — no model file, no
-loader, nothing to download. The body is an `ExtrudeGeometry` built from a side-profile
-silhouette, with sidepods, bargeboards, a diffuser, suspension wishbones and a canvas-texture
-ground shadow layered on top.
+Clicking a file scrolls to its section. An `IntersectionObserver` tracks which section
+is in view and drives the active file, the tab and the breadcrumb, so the chrome always
+reports where you are.
 
-The same builder produces four different cars. Each team in the registry carries a *livery*
-(every colour the car is painted with) and a *chassis* (the shape knobs — nose length and
-bluntness, sidepod height and width, airbox radius, rear wing height, span and rake, and whether
-the car has a halo), so the silhouettes genuinely differ rather than being recolours:
+### The editor chrome
 
-| Team | Car | Silhouette |
-| --- | --- | --- |
-| Red Bull | RB9 | 2013 shape — no halo, low slim nose, tall rear wing, navy-purple tub |
-| Mercedes | W11 | Halo, long slender nose, low sidepods, skinny low-drag rear wing |
-| Ferrari | F1-75 | Halo, short blunt nose, tall square sidepods, high-downforce rear wing |
-| McLaren | MCL36 | Halo, narrow nose, widest front wing, papaya tub over anthracite |
+The window is three fixed bands around one scrolling region: title bar and menu bar on
+top, status bar at the bottom, and `.content` in between as the only thing that scrolls.
+That is what makes it read as an editor rather than a page with a header.
 
-It sits on its own canvas inside the hero stage rather than a page-wide one, so it never bleeds
-behind the rest of the page, and `OrbitControls` can actually receive pointer events. Drag to
-rotate; auto-rotate yields while you drag and picks back up after a pause.
+The activity bar carries the explorer toggle and the outbound links. Below 860px the
+explorer floats over the editor instead of squeezing it, and starts closed.
 
-### Team themes
+### Tokyo Night
 
-The pit garage control in the navbar switches the whole site between Red Bull, Mercedes, Ferrari
-and McLaren. Switching a team swaps four things at once: the CSS palette, the 3D car's paint, its
-chassis shape, and the colour of the lights and background speed-lines in the scene.
+Every colour comes from the real Tokyo Night palette, defined once as custom properties
+in [`src/styles.css`](src/styles.css). Nothing else in the project hardcodes a colour,
+so a different theme is that one block.
 
-Page colour lives entirely in CSS custom properties defined per `[data-team]` in
-[`src/styles.css`](src/styles.css) — nothing team-specific is hardcoded in the component stylesheet,
-so a fifth team is a palette block plus a registry entry. The default (no attribute) is Red Bull,
-so server-rendered HTML is correct before any JS runs. The choice is remembered in `localStorage`,
-and the car is disposed and rebuilt on each switch rather than leaking geometry.
+Section headings are written as code in the language of their file: `const experience = [`
+for the TypeScript file, `"projects": [` for the JSON one, `.lets-talk {` for the CSS one.
+Angular strips whitespace between elements, so the tokens in those headings are separated
+with `&nbsp;` rather than plain spaces.
 
-### Performance and lifecycle
+### Typography
 
-The 3D work is written to stay out of the way:
-
-- Two canvases — background particles (fullscreen, `pointer-events: none`) and the car (hero
-  stage, interactive) — driven from one `requestAnimationFrame` loop.
-- `devicePixelRatio` capped at 2, and the particle count drops on small screens.
-- The loop stops when the tab is hidden; the car stops rendering when the hero scrolls away.
-- `prefers-reduced-motion` turns off auto-rotate, wheel spin and particle drift.
-- WebGL context loss is handled, and a static fallback renders when WebGL is unavailable.
-- Scenes, geometries, materials, renderers, listeners, timers and observers are all disposed
-  on destroy.
-
-### Zoneless
-
-The app runs on `provideZonelessChangeDetection()`, so anything mutated outside a template
-event — the telemetry timer, the `IntersectionObserver` that tracks the active nav link, the
-project filter — is held in a **signal**. Plain fields silently never re-render under zoneless
-change detection, which is worth knowing before adding state here.
+JetBrains Mono for the chrome, headings, labels, tags and metrics. Inter for long prose,
+because nineteen project blurbs and ten experience bullets are harder to read set in
+monospace. Both load from Google Fonts with `display=swap`.
 
 ### Rendering
 
-SSR with prerendering, so the page is readable before any JavaScript runs and before WebGL is
-touched. All Three.js work is guarded behind `isPlatformBrowser`.
+SSR with prerendering, so the whole page is readable before any JavaScript runs. The
+only browser-only work is the section observer, the status-bar clock and the initial
+sidebar state, all guarded behind `isPlatformBrowser`.
+
+### Zoneless
+
+The app runs on `provideZonelessChangeDetection()`, so anything mutated outside a
+template event is held in a **signal**: the active section, the project filter, the
+sidebar state and the clock. Plain fields silently never re-render under zoneless
+change detection, which is worth knowing before adding state here.
 
 ---
 
@@ -84,12 +78,11 @@ npm start          # dev server on http://localhost:4200
 ```
 
 ```bash
-npm run build      # production build + prerender into dist/
+npm run build      # production build and prerender into dist/
 npm test           # Karma unit tests
 ```
 
-The build emits both a prerendered static browser bundle and an SSR server bundle. To preview
-the static output the way Netlify serves it, or to run the Express server:
+To preview the static output the way Netlify serves it, or to run the Express server:
 
 ```bash
 npx http-server dist/portfolio-dhairya/browser -p 4321   # static, as deployed
@@ -104,45 +97,50 @@ Requires Node `^20.19`, `^22.12` or `>=24`.
 
 ```
 src/
-├── app/
-│   ├── portfolio/
-│   │   ├── portfolio.component.ts     # content data, Three.js scene, car model, lifecycle
-│   │   ├── portfolio.component.html   # all seven sections
-│   │   └── portfolio.component.css    # layout and responsive rules (colours via CSS vars)
-│   ├── app.config.ts                  # zoneless change detection, hydration
-│   └── app.routes.server.ts           # prerender config
-├── index.html                         # title, meta, Open Graph, favicons
-└── styles.css                         # global resets + the four team palettes
+  app/
+    portfolio/
+      portfolio.component.ts     # content data, editor state, lifecycle
+      portfolio.component.html   # editor chrome and all seven sections
+      portfolio.component.css    # layout (colours come from styles.css)
+    app.config.ts                # zoneless change detection, hydration
+    app.routes.server.ts         # prerender config
+  index.html                     # title, meta, Open Graph, fonts, favicons
+  styles.css                     # reset and the Tokyo Night palette
 public/
-├── assets/Dhairya-Oza-Resume.pdf
-├── favicon.svg
-└── favicon.ico
+  assets/Dhairya-Oza-Resume.pdf
+  favicon.svg
+  favicon.ico
 ```
 
-Everything lives in one component. It's a single page — splitting it across a dozen files would
-cost more than it saves.
+Everything lives in one component. It is a single page, and splitting it across a dozen
+files would cost more than it saves.
 
 ### Editing content
 
-Projects, skills, experience tech tags and achievements are plain arrays at the top of
+Projects, skills, experience and the explorer's file list are plain arrays at the top of
 `portfolio.component.ts`. Add a project by pushing one object onto `projects`:
 
 ```ts
 {
   name: 'project-name',
-  category: 'ai',            // 'ai' | 'fullstack' | 'games' | 'systems'
-  categoryLabel: 'AI & Agents',
+  category: 'ai',               // 'ai' | 'platform' | 'systems' | 'interactive'
+  categoryLabel: 'AI & LLM Systems',
   blurb: 'What it is and why it exists.',
   stack: ['TypeScript', 'NestJS'],
-  metric: '39 tests',        // optional
+  metric: '39 tests',           // optional, rendered in green
   code: 'https://github.com/...',
-  live: 'https://...',       // optional
-  featured: true,            // optional
+  live: 'https://...',          // optional
+  liveLabel: 'Watch a call',    // optional, defaults to 'Live demo'
+  featured: true,               // optional, draws the magenta top border
 }
 ```
 
-The category must match one of the keys in `projectFilters`, or the card won't appear under any
-filter but "All".
+The category must match a key in `projectFilters` or the card will only appear under
+"All". Experience bullets accept inline HTML and are bound with `[innerHTML]`, so
+`<strong>` works inside them.
+
+A unit test asserts the rendered copy contains no em dashes or en dashes. Keep it that
+way: use a comma, a colon or a full stop.
 
 ---
 

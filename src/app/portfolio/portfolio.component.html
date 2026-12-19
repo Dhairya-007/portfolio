@@ -1,825 +1,395 @@
-<!-- portfolio.component.html -->
-<div class="portfolio-container">
-  <canvas #bgCanvas class="bg-canvas"></canvas>
-
-  <!-- Navigation -->
-  <nav class="navbar">
-    <div class="nav-content">
-      <button class="nav-title" (click)="scrollToSection('home')">Dhairya Oza</button>
-
-      <div class="garage" [class.open]="garageOpen()">
-        <button
-          class="garage-trigger"
-          (click)="toggleGarage()"
-          [attr.aria-expanded]="garageOpen()"
-          aria-haspopup="true"
-          [attr.aria-label]="'Change team — currently ' + teamSpec().name"
-        >
-          <span class="garage-swatch" aria-hidden="true">
-            <i [style.background]="teamSpec().swatch[0]"></i>
-            <i [style.background]="teamSpec().swatch[1]"></i>
-          </span>
-          <span class="garage-trigger-text">
-            <span class="garage-trigger-team">{{ teamSpec().short }}</span>
-            <span class="garage-trigger-car">{{ teamSpec().car }}</span>
-          </span>
-          <span class="garage-caret" aria-hidden="true"></span>
-        </button>
-
-        <div class="garage-menu" role="menu" *ngIf="garageOpen()">
-          <p class="garage-menu-title">Pit Garage</p>
-          <button
-            *ngFor="let id of teamIds"
-            class="garage-option"
-            role="menuitemradio"
-            [attr.aria-checked]="team() === id"
-            [class.selected]="team() === id"
-            (click)="setTeam(id)"
-          >
-            <span class="garage-swatch" aria-hidden="true">
-              <i [style.background]="teams[id].swatch[0]"></i>
-              <i [style.background]="teams[id].swatch[1]"></i>
-            </span>
-            <span class="garage-option-text">
-              <span class="garage-option-team">{{ teams[id].short }}</span>
-              <span class="garage-option-meta">{{ teams[id].car }} · {{ teams[id].base }}</span>
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <button
-        class="nav-toggle"
-        (click)="toggleMenu()"
-        [attr.aria-expanded]="menuOpen()"
-        aria-label="Toggle navigation"
-      >
-        <span class="nav-toggle-bar" [class.open]="menuOpen()"></span>
-        <span class="nav-toggle-bar" [class.open]="menuOpen()"></span>
-        <span class="nav-toggle-bar" [class.open]="menuOpen()"></span>
-      </button>
-
-      <div class="nav-links" [class.open]="menuOpen()">
-        <button
-          *ngFor="let section of navSections"
-          (click)="scrollToSection(section)"
-          [class.active]="activeSection() === section"
-          class="nav-link"
-        >
-          {{ section }}
-        </button>
-      </div>
+<div class="window">
+  <!-- ------------------------------------------------------- title bar -->
+  <div class="titlebar">
+    <div class="traffic" aria-hidden="true">
+      <span class="light close"></span>
+      <span class="light min"></span>
+      <span class="light max"></span>
     </div>
-  </nav>
+    <div class="titlebar-search" aria-hidden="true">
+      <svg class="search-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+        stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <span class="search-text">dhairya-oza : portfolio</span>
+      <span class="search-kbd">⌘P</span>
+    </div>
+    <div class="titlebar-spacer"></div>
+  </div>
 
-  <!-- Hero / Pit Wall -->
-  <section id="home" class="hero-section">
-    <div class="dashboard-container">
-      <!-- Left telemetry -->
-      <div class="dashboard-panel left-panel">
-        <div class="panel-header"><h3 class="panel-title">Performance</h3></div>
-        <div class="panel-content">
-          <div class="stat-item">
-            <span class="stat-label">Speed</span>
-            <span class="stat-value">{{ carSpeed() }}</span>
-            <span class="stat-unit">km/h</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">RPM</span>
-            <span class="stat-value">{{ rpm() }}</span>
-            <span class="stat-unit">rpm</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Gear</span>
-            <span class="stat-value-large">{{ gear() }}</span>
-          </div>
+  <!-- -------------------------------------------------------- menu bar -->
+  <div class="menubar">
+    <button class="menu-item" *ngFor="let m of menus" type="button" tabindex="-1">{{ m }}</button>
+  </div>
+
+  <!-- ------------------------------------------------------------ body -->
+  <div class="body">
+    <!-- activity bar -->
+    <nav class="activitybar" aria-label="Activity">
+      <button class="activity" [class.active]="sidebarOpen()" (click)="toggleSidebar()" aria-label="Toggle explorer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path
+            d="M3 5.5A1.5 1.5 0 0 1 4.5 4h4l2 2.5h9A1.5 1.5 0 0 1 21 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" />
+        </svg>
+      </button>
+      <a class="activity" [href]="github" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path
+            d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+          <path d="M9 18c-4.51 2-5-2-7-2" />
+        </svg>
+      </a>
+      <a class="activity" [href]="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+          <rect x="2" y="9" width="4" height="12" />
+          <circle cx="4" cy="4" r="2" />
+        </svg>
+      </a>
+      <a class="activity" [href]="'mailto:' + email" aria-label="Email">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+      </a>
+      <a class="activity bottom" [href]="resume" target="_blank" rel="noopener" aria-label="Résumé">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3" />
+        </svg>
+      </a>
+    </nav>
+
+    <!-- explorer -->
+    <aside class="sidebar" [class.open]="sidebarOpen()" aria-label="Explorer">
+      <p class="sidebar-title">Explorer</p>
+
+      <div class="tree-root">
+        <span class="chevron" aria-hidden="true">⌄</span>
+        <span>PORTFOLIO</span>
+      </div>
+
+      <nav class="tree" aria-label="Sections">
+        <a *ngFor="let file of files" class="tree-file" [class.active]="activeSection() === file.id"
+          [href]="'#' + file.id" (click)="scrollToSection(file.id); $event.preventDefault()">
+          <span class="file-icon" [ngClass]="file.ext" aria-hidden="true">{{ iconFor(file.ext) }}</span>
+          <span class="file-name">{{ file.name }}</span>
+        </a>
+
+        <a class="tree-file" [href]="resume" target="_blank" rel="noopener">
+          <span class="file-icon pdf" aria-hidden="true">PDF</span>
+          <span class="file-name">Dhairya-Oza-Resume.pdf</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Open to AI / FDE roles</span>
+      </div>
+    </aside>
+
+    <!-- editor -->
+    <main class="editor">
+      <!-- tab bar -->
+      <div class="tabbar">
+        <div class="tab active">
+          <span class="file-icon" [ngClass]="activeFile().ext" aria-hidden="true">{{
+            iconFor(activeFile().ext)
+            }}</span>
+          <span class="tab-name">{{ activeFile().name }}</span>
+          <span class="tab-close" aria-hidden="true">×</span>
         </div>
       </div>
 
-      <!-- Centre: 3D car + intro -->
-      <div class="hero-center">
-        <div class="car-stage" #carStage>
-          <canvas #carCanvas class="car-canvas" aria-label="Interactive 3D Formula 1 car"></canvas>
-          <div class="car-fallback" *ngIf="webglFailed()">
-            <span class="car-fallback-icon">🏎️</span>
-            <p>3D view needs WebGL — everything else works fine.</p>
-          </div>
-          <span class="car-hint" *ngIf="!webglFailed()"
-            >{{ teamSpec().car }} · drag to rotate</span
-          >
-        </div>
+      <!-- breadcrumb -->
+      <div class="breadcrumb" aria-hidden="true">
+        <span>dhairya-oza</span>
+        <span class="sep">›</span>
+        <span>src</span>
+        <span class="sep">›</span>
+        <span class="crumb-file">{{ activeFile().name }}</span>
+      </div>
 
-        <div class="hero-content">
-          <h1 class="hero-title">Dhairya Oza</h1>
-          <p class="hero-subtitle">Software Engineer at Halma plc</p>
-          <p class="hero-description">
-            Full-Stack · LLM Systems · MERN · MEAN · Flutter · Python
-          </p>
+      <!-- scrolling document -->
+      <div class="content">
+        <!-- ------------------------------------------------------- home -->
+        <section id="home" class="pane hero">
+          <p class="comment">// hello world, welcome to my portfolio</p>
+
+          <h1 class="hero-name">
+            <span class="name-first">Dhairya</span>
+            <span class="name-last">Oza</span>
+          </h1>
+
+          <div class="chips">
+            <span class="chip blue"><i class="chip-dot"></i>Full Stack AI Engineer</span>
+            <span class="chip magenta"><i class="chip-dot"></i>Forward Deployed Engineer</span>
+            <span class="chip teal"><i class="chip-dot"></i>LLM Systems</span>
+            <span class="chip green"><i class="chip-dot"></i>&#64; Halma plc</span>
+          </div>
+
+          <p class="hero-sub">LLM systems in production, and the full stack they run on.</p>
+
           <p class="hero-pitch">
-            I build web platforms, cross-platform apps and LLM systems — from the database to
-            production release.
+            I build <em class="tok-fn">LLM systems</em> that run in production, and I deploy them
+            where the work happens. At Halma I took an industrial instrument platform from proof
+            of concept to release across <em class="tok-num">three</em> countries, and put an
+            <em class="tok-fn">agent harness</em> into my team's daily engineering loop. My own
+            projects are the same shape: a streaming voice agent, a grounded retrieval service, a
+            typed agent runtime. Every one of them has
+            <em class="tok-kw">numbers</em> attached.
           </p>
 
           <div class="hero-actions">
-            <button class="cta primary" (click)="scrollToSection('projects')">View Projects</button>
-            <a class="cta ghost" href="assets/Dhairya-Oza-Resume.pdf" target="_blank" rel="noopener"
-              >Download Resume</a
-            >
+            <button class="btn primary" (click)="scrollToSection('projects')">Projects</button>
+            <button class="btn" (click)="scrollToSection('about')">About me</button>
+            <a class="btn" [href]="resume" target="_blank" rel="noopener">Résumé</a>
+            <a class="btn" [href]="'mailto:' + email">Contact</a>
           </div>
 
-          <div class="social-links">
-            <a
-              href="mailto:ozadhairya73@gmail.com"
-              class="social-icon"
-              aria-label="Email Dhairya"
-              title="ozadhairya73@gmail.com"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect width="20" height="16" x="2" y="4" rx="2" />
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-              </svg>
-            </a>
-            <a
-              href="tel:+919638878556"
-              class="social-icon"
-              aria-label="Call Dhairya"
-              title="+91 96388 78556"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                />
-              </svg>
-            </a>
-            <a
-              href="https://github.com/Dhairya-007"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="social-icon"
-              aria-label="GitHub profile"
-              title="github.com/Dhairya-007"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
-                />
-                <path d="M9 18c-4.51 2-5-2-7-2" />
-              </svg>
-            </a>
-            <a
-              href="https://www.linkedin.com/in/dhairya-oza-7723b2200/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="social-icon"
-              aria-label="LinkedIn profile"
-              title="linkedin.com/in/dhairya-oza-7723b2200"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
-                />
-                <rect width="4" height="12" x="2" y="9" />
-                <circle cx="4" cy="4" r="2" />
-              </svg>
-            </a>
+          <dl class="metrics">
+            <div class="metric" *ngFor="let m of headlineMetrics">
+              <dt class="metric-value">
+                {{ m.value }}<span class="metric-unit" *ngIf="m.unit">{{ m.unit }}</span>
+              </dt>
+              <dd class="metric-label">{{ m.label }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- ------------------------------------------------------ about -->
+        <section id="about" class="pane">
+          <p class="comment"># about.md</p>
+          <h2 class="pane-title"><span class="hash">##</span> What I do</h2>
+
+          <div class="prose">
+            <p>
+              Two halves of one job. The first is <strong>AI in the engineering loop</strong>. I
+              built the LLM agent harness and the n8n automation my team uses every day, and I
+              work in retrieval, tool calling, evaluation and agentic frameworks like BMAD and
+              GSD. The hard part is rarely the model. It is what sits around it: what happens
+              when a tool call fails, when the context window fills up, when the answer cites
+              nothing.
+            </p>
+            <p>
+              The second is <strong>getting software to where the work happens</strong>. I'm the
+              primary developer on SyncIT, the platform that manages Sensit's gas-detection
+              instruments over BLE, Wi-Fi, LAN and serial, on Android, iOS and Windows from one
+              Flutter codebase. That means field technicians with no signal, firmware engineers in
+              Italy, product managers in the USA, and hardware that has to be configured correctly
+              the first time. That is forward-deployed work. You learn the operation first, then
+              build for it.
+            </p>
+            <p>
+              Underneath both sits the full stack: PostgreSQL schemas and NestJS services at the
+              back, Kafka and Redis in the middle, Angular and Next.js at the front, Docker and
+              Kubernetes below. I own releases end to end, which is the part that teaches you the
+              most.
+            </p>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <!-- Right telemetry -->
-      <div class="dashboard-panel right-panel">
-        <div class="panel-header"><h3 class="panel-title">Stats</h3></div>
-        <div class="panel-content">
-          <div class="stat-item">
-            <span class="stat-label">Lap Time</span>
-            <span class="stat-value-time">{{ lapTime }}</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Lap</span>
-            <span class="stat-value">42</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Position</span>
-            <span class="stat-value-large">1st</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Chassis</span>
-            <span class="stat-value-chassis">{{ teamSpec().car }}</span>
-            <span class="stat-unit">{{ teamSpec().short }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+        <!-- ------------------------------------------------- experience -->
+        <section id="experience" class="pane">
+          <p class="comment">// experience.ts</p>
+          <h2 class="pane-title">
+            <span class="tok-kw">const</span>&nbsp;<span class="tok-var">experience</span>&nbsp;<span
+              class="tok-op">=</span>&nbsp;<span class="tok-op">[</span>
+          </h2>
 
-  <!-- About + Education -->
-  <section id="about" class="section">
-    <div class="section-container">
-      <div class="section-header">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-          <path d="M6 12v5c3 3 9 3 12 0v-5" />
-        </svg>
-        <h2 class="section-title">About &amp; Education</h2>
-      </div>
+          <div class="roles">
+            <article class="card role-card" *ngFor="let r of roles">
+              <div class="role-head">
+                <div>
+                  <h3 class="role-company">
+                    {{ r.company
+                    }}<span class="role-company-sub" *ngIf="r.companySub">
+                      · {{ r.companySub }}</span>
+                  </h3>
+                  <p class="role-title">{{ r.title }}</p>
+                </div>
+                <div class="role-meta">
+                  <span class="role-period">{{ r.period }}</span>
+                  <span class="role-location">{{ r.location }}</span>
+                </div>
+              </div>
 
-      <p class="about-lede">
-        I'm a full-stack engineer at <strong>Halma plc</strong>, building the whole path:
-        PostgreSQL schemas and NestJS services at the back, Kafka and Redis in the middle, Angular
-        and Next.js dashboards at the front, and Docker and Kubernetes underneath.
-      </p>
-      <p class="about-body">
-        The half I'm most interested in right now is <strong>AI in the engineering loop</strong> —
-        I've built a custom LLM agent harness and n8n automation my team uses daily, and I work
-        with RAG, vector search and agentic frameworks like BMAD and GSD. Not models: systems. The
-        other half of my work is hardware-facing. I'm the primary developer on
-        <strong>SyncIT</strong>, the platform that manages Sensit's gas-detection instruments over
-        BLE, Wi-Fi, LAN and serial, on Android, iOS and Windows from one Flutter codebase.
-      </p>
+              <ul class="bullets">
+                <li *ngFor="let bullet of r.bullets" [innerHTML]="bullet"></li>
+              </ul>
 
-      <div class="quick-stats">
-        <div class="quick-stat" *ngFor="let stat of stats">
-          <span class="quick-stat-value">{{ stat.value }}</span>
-          <span class="quick-stat-label">{{ stat.label }}</span>
-        </div>
-      </div>
-
-      <div class="education-grid">
-        <div class="education-card main">
-          <h3 class="education-degree">B.Tech in Computer Science and Engineering</h3>
-          <p class="education-school">Sardar Vallabhbhai National Institute of Technology, Surat</p>
-          <p class="education-year">2020 - 2024 | CGPA: 9.19/10</p>
-          <p class="education-rank">🏆 Ranked 5th out of 135 students</p>
-        </div>
-        <div class="education-card">
-          <h4 class="education-grade">12th Grade</h4>
-          <p class="education-school-small">Sheth Shree I.N Patel Swaminarayan Vidhyalay</p>
-          <p class="education-year-small">2019 | 80%</p>
-        </div>
-        <div class="education-card">
-          <h4 class="education-grade">10th Grade</h4>
-          <p class="education-school-small">Shree Vidhyanagar High School</p>
-          <p class="education-year-small">2017 | 96%</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Experience -->
-  <section id="experience" class="section">
-    <div class="section-container-wide">
-      <div class="section-header">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-        </svg>
-        <h2 class="section-title">Work Experience</h2>
-      </div>
-
-      <div class="experience-card halma">
-        <div class="experience-header">
-          <div>
-            <h3 class="company-name">Halma plc <span class="company-sub">· Sensit Technologies</span></h3>
-            <p class="job-title">Software Engineer</p>
-          </div>
-          <span class="job-duration">July 2024 - Present · Ahmedabad</span>
-        </div>
-        <ul class="job-responsibilities">
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              <strong>Primary developer of SyncIT</strong>, Sensit's next-generation instrument
-              platform on Android, iOS and Windows — retiring
-              <strong>5 older apps</strong> and consolidating their functions into SyncIT Lite and
-              Plus. Took it from proof of concept to a production-ready
-              <strong>Flutter MVP</strong> with a <strong>25-30 person team</strong> across India,
-              the USA and Italy.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Structured a <strong>Melos monorepo</strong> with two product variants on a shared
-              core and a log-parsing SDK; built <strong>BLE, Wi-Fi, LAN and serial</strong> modules
-              for log download, parsing, visualization, firmware updates and multi-format export.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Improved app performance by <strong>30-35%</strong> through database schema and query
-              optimization; architected an offline-first <strong>ObjectBox</strong> layer with
-              bidirectional cloud sync and automatic reconciliation for low-connectivity field use.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Proposed and built a <strong>.NET MAUI</strong> settings application with the
-              firmware team, writing ~50 parameters to 3 instruments over BLE and
-              <strong>eliminating over 99% of manual configuration effort</strong> in production.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Engineered <strong>NestJS</strong> REST APIs on an Angular platform, with
-              <strong>Kafka</strong> streaming, <strong>Redis</strong> caching and
-              <strong>BullMQ</strong> queues for high-volume sensor data; built real-time
-              <strong>HighCharts</strong> wind-rose plots and correction dashboards.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Built a custom <strong>LLM agent harness</strong> and <strong>n8n</strong> automation
-              for internal use, and integrated agentic frameworks (<strong>BMAD, GSD</strong>) into
-              the team's daily engineering workflow.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Containerized services with <strong>Docker</strong> and deployed on
-              <strong>Kubernetes</strong> with CI/CD; own SyncIT's full release pipeline, from
-              build generation and versioning to packaging and distribution on every platform.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Built a <strong>React Native</strong> BLE client that cut development effort by
-              <strong>40%</strong> through a shared codebase; refactored a legacy UWP app and
-              optimized LiteDB queries for up to <strong>75% faster</strong> load times.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Built Windows-scheduled reporting for LAN devices, multi-template report generation,
-              calibration-station workflows, device lifecycle management and Gantt-chart timelines;
-              reworked UI and navigation from wireframes with the engineering manager.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              <strong>Mentor juniors and colleagues</strong>, and create and distribute team tasks
-              in <strong>Wrike</strong>, working with USA-based product managers, firmware
-              engineers and QA to ship production-ready releases.
-            </span>
-          </li>
-        </ul>
-        <div class="tech-stack">
-          <span *ngFor="let tech of halmaFullTimeTech" class="tech-tag">{{ tech }}</span>
-        </div>
-      </div>
-
-      <div class="experience-card halma">
-        <div class="experience-header">
-          <div>
-            <h3 class="company-name">Halma plc</h3>
-            <p class="job-title">Software Engineer Intern</p>
-          </div>
-          <span class="job-duration">Jan 2024 - June 2024 · Ahmedabad</span>
-        </div>
-        <ul class="job-responsibilities">
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Built <strong>.NET MAUI</strong> apps for Android and iOS with
-              <strong>BLE instrument communication</strong>, interfacing with IoT gas-detection
-              instruments for data collection.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Implemented <strong>offline-first cloud sync with conflict resolution</strong>, so
-              field technicians could keep working with no connectivity.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Produced <strong>wireframes and UI/UX designs</strong> with product managers,
-              aligning technical specifications with what industrial-safety users actually need.
-            </span>
-          </li>
-        </ul>
-        <div class="tech-stack">
-          <span *ngFor="let tech of halmaInternTech" class="tech-tag">{{ tech }}</span>
-        </div>
-      </div>
-
-      <div class="experience-card barclays">
-        <div class="experience-header">
-          <div>
-            <h3 class="company-name">Barclays</h3>
-            <p class="job-title">Business Analyst (BA4) Intern</p>
-          </div>
-          <span class="job-duration">May 2023 - July 2023 · Pune</span>
-        </div>
-        <ul class="job-responsibilities">
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Built a <strong>Java and Selenium WebDriver</strong> test framework that raised
-              coverage across critical workflows by <strong>90%</strong>.
-            </span>
-          </li>
-          <li>
-            <span class="bullet">▹</span>
-            <span>
-              Integrated it with <strong>Jenkins CI/CD</strong> to run on every commit, in an Agile
-              team with sprint planning, standups and retrospectives.
-            </span>
-          </li>
-        </ul>
-        <div class="tech-stack">
-          <span *ngFor="let tech of barclaysTech" class="tech-tag barclays-tag">{{ tech }}</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Projects -->
-  <section id="projects" class="section">
-    <div class="section-container-wide">
-      <div class="section-header">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M20 7h-9M14 17H5" />
-          <circle cx="17" cy="17" r="3" />
-          <circle cx="7" cy="7" r="3" />
-        </svg>
-        <h2 class="section-title">Projects</h2>
-      </div>
-
-      <p class="section-lede">
-        Everything public lives on
-        <a href="https://github.com/Dhairya-007" target="_blank" rel="noopener noreferrer"
-          >github.com/Dhairya-007</a
-        >. Live demos are linked where they're deployed.
-      </p>
-
-      <div class="project-filters">
-        <button
-          *ngFor="let filter of projectFilters"
-          class="filter-chip"
-          [class.active]="activeFilter() === filter.key"
-          (click)="setFilter(filter.key)"
-        >
-          {{ filter.label }}
-        </button>
-      </div>
-
-      <div class="projects-grid">
-        <article
-          *ngFor="let project of visibleProjects()"
-          class="project-card"
-          [ngClass]="project.category"
-          [class.featured]="project.featured"
-        >
-          <div class="project-top">
-            <h3 class="project-name">{{ project.name }}</h3>
-            <span class="project-category">{{ project.categoryLabel }}</span>
+              <div class="tags">
+                <span class="tag" *ngFor="let t of r.tech">{{ t }}</span>
+              </div>
+            </article>
           </div>
 
-          <p class="project-blurb">{{ project.blurb }}</p>
+          <p class="pane-close"><span class="tok-op">];</span></p>
+        </section>
 
-          <p class="project-metric" *ngIf="project.metric">
-            <span class="metric-dot"></span>{{ project.metric }}
+        <!-- --------------------------------------------------- projects -->
+        <section id="projects" class="pane">
+          <p class="comment">// projects.json</p>
+          <h2 class="pane-title">
+            <span class="tok-str">"projects"</span><span class="tok-op">:</span>&nbsp;<span class="tok-op">[</span>
+          </h2>
+
+          <p class="pane-lede">
+            Everything public is on
+            <a [href]="github" target="_blank" rel="noopener noreferrer">github.com/Dhairya-007</a>. Live demos are
+            linked where they're deployed, and every number below comes from the
+            repository's own test suite or latency trace.
           </p>
 
-          <div class="project-stack">
-            <span *ngFor="let item of project.stack" class="stack-tag">{{ item }}</span>
+          <div class="filters" role="tablist" aria-label="Filter projects">
+            <button *ngFor="let filter of projectFilters" class="filter" role="tab"
+              [class.active]="activeFilter() === filter.key" [attr.aria-selected]="activeFilter() === filter.key"
+              (click)="setFilter(filter.key)">
+              {{ filter.label }}
+            </button>
           </div>
 
-          <div class="project-links">
-            <a
-              *ngIf="project.live"
-              [href]="project.live"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="project-link live"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M15 3h6v6" />
-                <path d="M10 14 21 3" />
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              </svg>
-              Live Demo
+          <div class="projects">
+            <article *ngFor="let project of visibleProjects()" class="card project" [class.featured]="project.featured">
+              <div class="project-head">
+                <h3 class="project-name">{{ project.name }}</h3>
+                <span class="project-category">{{ project.categoryLabel }}</span>
+              </div>
+
+              <p class="project-blurb">{{ project.blurb }}</p>
+
+              <p class="project-metric" *ngIf="project.metric">
+                <span class="metric-dot" aria-hidden="true"></span>{{ project.metric }}
+              </p>
+
+              <div class="tags">
+                <span class="tag" *ngFor="let item of project.stack">{{ item }}</span>
+              </div>
+
+              <div class="project-links">
+                <a *ngIf="project.live" [href]="project.live" target="_blank" rel="noopener noreferrer"
+                  class="project-link primary">{{ project.liveLabel || 'Live demo' }}<span class="arrow"
+                    aria-hidden="true">↗</span></a>
+                <a *ngIf="project.code" [href]="project.code" target="_blank" rel="noopener noreferrer"
+                  class="project-link">Source<span class="arrow" aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          </div>
+
+          <p class="pane-close"><span class="tok-op">]</span></p>
+        </section>
+
+        <!-- ----------------------------------------------------- skills -->
+        <section id="skills" class="pane">
+          <p class="comment"># skills.yaml</p>
+          <h2 class="pane-title"><span class="tok-var">skills</span><span class="tok-op">:</span></h2>
+
+          <div class="skills">
+            <div class="card skill-group" *ngFor="let group of skillGroups" [class.lead]="group.lead">
+              <h3 class="skill-title">
+                <span class="tok-op">-</span>&nbsp;{{ group.title }}<span class="tok-op">:</span>
+              </h3>
+              <div class="tags">
+                <span class="tag" *ngFor="let item of group.items">{{ item }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- -------------------------------------------------- education -->
+        <section id="education" class="pane">
+          <p class="comment"># education.log</p>
+          <h2 class="pane-title">Education and recognition</h2>
+
+          <div class="background">
+            <div class="education">
+              <article class="card education-card main">
+                <h3 class="education-degree">{{ education.degree }}</h3>
+                <p class="education-school">{{ education.school }}</p>
+                <p class="education-meta">{{ education.period }} · {{ education.detail }}</p>
+              </article>
+              <article class="card education-card" *ngFor="let p of education.prior">
+                <h4 class="education-label">{{ p.label }}</h4>
+                <p class="education-school small">{{ p.school }}</p>
+                <p class="education-meta">{{ p.detail }}</p>
+              </article>
+            </div>
+
+            <ul class="card recognition">
+              <li class="recognition-item" *ngFor="let item of recognition">
+                <span class="recognition-title">{{ item.title }}</span>
+                <span class="recognition-detail">{{ item.detail }}</span>
+                <span class="recognition-note">{{ item.note }}</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------- contact -->
+        <section id="contact" class="pane">
+          <p class="comment">/* contact.css */</p>
+          <h2 class="pane-title">
+            <span class="tok-sel">.lets-talk</span>&nbsp;<span class="tok-op">&#123;</span>
+          </h2>
+
+          <p class="pane-lede">
+            I'm most useful on problems where an LLM has to work against a real system, or where
+            software has to reach people the office never sees. Happy to talk about either, or
+            about event-driven backends, offline-first sync and release engineering.
+          </p>
+
+          <div class="contact-grid">
+            <a class="card contact-card" [href]="'mailto:' + email">
+              <span class="contact-label">email</span>
+              <span class="contact-value">{{ email }}</span>
             </a>
-            <a
-              *ngIf="project.code"
-              [href]="project.code"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="project-link code"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
-                />
-                <path d="M9 18c-4.51 2-5-2-7-2" />
-              </svg>
-              Source
+            <a class="card contact-card" [href]="phoneHref">
+              <span class="contact-label">phone</span>
+              <span class="contact-value">{{ phone }}</span>
+            </a>
+            <a class="card contact-card" [href]="linkedin" target="_blank" rel="noopener noreferrer">
+              <span class="contact-label">linkedin</span>
+              <span class="contact-value">dhairya-oza<span class="arrow" aria-hidden="true">↗</span></span>
+            </a>
+            <a class="card contact-card" [href]="github" target="_blank" rel="noopener noreferrer">
+              <span class="contact-label">github</span>
+              <span class="contact-value">Dhairya-007<span class="arrow" aria-hidden="true">↗</span></span>
+            </a>
+            <a class="card contact-card" [href]="resume" target="_blank" rel="noopener">
+              <span class="contact-label">resume</span>
+              <span class="contact-value">Download PDF<span class="arrow" aria-hidden="true">↗</span></span>
             </a>
           </div>
-        </article>
+
+          <p class="pane-close"><span class="tok-op">&#125;</span></p>
+
+          <p class="copyright">© {{ currentYear }} Dhairya Oza</p>
+        </section>
       </div>
+    </main>
+  </div>
+
+  <!-- ------------------------------------------------------- status bar -->
+  <div class="statusbar">
+    <div class="status-left">
+      <span class="status-item branch">
+        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <circle cx="6" cy="6" r="2.5" />
+          <circle cx="6" cy="18" r="2.5" />
+          <circle cx="18" cy="8" r="2.5" />
+          <path d="M6 8.5v7M8.5 7.2C13 7 15.5 8 15.5 8" />
+        </svg> main
+      </span>
+      <span class="status-item">0 ⚠ &nbsp; 0 ✕</span>
     </div>
-  </section>
-
-  <!-- Skills -->
-  <section id="skills" class="section">
-    <div class="section-container-wide">
-      <div class="section-header">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-        <h2 class="section-title">Technical Skills</h2>
-      </div>
-
-      <div class="skills-grid">
-        <div class="skills-card languages">
-          <h3 class="skills-category">Full Stack</h3>
-          <div class="skills-tags">
-            <span *ngFor="let skill of skills.fullstack" class="skill-tag">{{ skill }}</span>
-          </div>
-        </div>
-
-        <div class="skills-card specializations">
-          <h3 class="skills-category">LLM &amp; AI</h3>
-          <div class="skills-tags">
-            <span *ngFor="let skill of skills.ai" class="skill-tag">{{ skill }}</span>
-          </div>
-        </div>
-
-        <div class="skills-card tools">
-          <h3 class="skills-category">Mobile &amp; Desktop</h3>
-          <div class="skills-tags">
-            <span *ngFor="let skill of skills.mobile" class="skill-tag">{{ skill }}</span>
-          </div>
-        </div>
-
-        <div class="skills-card core">
-          <h3 class="skills-category">Languages</h3>
-          <div class="skills-tags">
-            <span *ngFor="let skill of skills.languages" class="skill-tag">{{ skill }}</span>
-          </div>
-        </div>
-
-        <div class="skills-card tools">
-          <h3 class="skills-category">Data &amp; Messaging</h3>
-          <div class="skills-tags">
-            <span *ngFor="let skill of skills.data" class="skill-tag">{{ skill }}</span>
-          </div>
-        </div>
-
-        <div class="skills-card languages">
-          <h3 class="skills-category">DevOps &amp; Tools</h3>
-          <div class="skills-tags">
-            <span *ngFor="let skill of skills.devops" class="skill-tag">{{ skill }}</span>
-          </div>
-        </div>
-      </div>
+    <div class="status-right">
+      <span class="status-item hide-sm">{{ role }}</span>
+      <span class="status-item hide-sm">{{ activeFile().lang }}</span>
+      <span class="status-item hide-sm">UTF-8</span>
+      <span class="status-item">Tokyo Night</span>
+      <span class="status-item" *ngIf="clock()">{{ clock() }}</span>
     </div>
-  </section>
-
-  <!-- Achievements -->
-  <section id="achievements" class="section">
-    <div class="section-container-wide">
-      <div class="section-header">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="12" cy="8" r="6" />
-          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-        </svg>
-        <h2 class="section-title">Achievements</h2>
-      </div>
-
-      <div class="achievements-grid">
-        <div
-          *ngFor="let achievement of achievements"
-          class="achievement-card"
-          [ngClass]="achievement.color"
-        >
-          <div class="achievement-icon">{{ achievement.icon }}</div>
-          <h3 class="achievement-title">{{ achievement.title }}</h3>
-          <p class="achievement-rank">{{ achievement.rank }}</p>
-          <p class="achievement-percentile">{{ achievement.percentile }}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact -->
-  <section id="contact" class="section">
-    <div class="section-container">
-      <div class="section-header">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-          <polyline points="22,6 12,13 2,6" />
-        </svg>
-        <h2 class="section-title">Let's Talk</h2>
-      </div>
-
-      <p class="contact-lede">
-        Happy to talk about full-stack architecture, event-driven backends, cross-platform apps, or
-        putting LLM agents somewhere they actually earn their keep.
-      </p>
-
-      <div class="contact-grid">
-        <a href="mailto:ozadhairya73@gmail.com" class="contact-card">
-          <span class="contact-label">Email</span>
-          <span class="contact-value">ozadhairya73&#64;gmail.com</span>
-        </a>
-        <a href="tel:+919638878556" class="contact-card">
-          <span class="contact-label">Phone</span>
-          <span class="contact-value">+91 96388 78556</span>
-        </a>
-        <a
-          href="https://github.com/Dhairya-007"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="contact-card"
-        >
-          <span class="contact-label">GitHub</span>
-          <span class="contact-value">Dhairya-007</span>
-        </a>
-        <a
-          href="https://www.linkedin.com/in/dhairya-oza-7723b2200/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="contact-card"
-        >
-          <span class="contact-label">LinkedIn</span>
-          <span class="contact-value">dhairya-oza</span>
-        </a>
-        <a
-          href="https://dhairyaoza007.netlify.app"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="contact-card"
-        >
-          <span class="contact-label">Portfolio</span>
-          <span class="contact-value">dhairyaoza007.netlify.app</span>
-        </a>
-        <a href="assets/Dhairya-Oza-Resume.pdf" target="_blank" rel="noopener" class="contact-card">
-          <span class="contact-label">Resume</span>
-          <span class="contact-value">Download PDF</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="footer-content">
-      <p class="footer-text">Let's build something amazing together!</p>
-      <div class="footer-contact">
-        <a href="mailto:ozadhairya73@gmail.com" class="footer-link">ozadhairya73&#64;gmail.com</a>
-        <span class="footer-divider">|</span>
-        <a href="tel:+919638878556" class="footer-link">+91-9638878556</a>
-        <span class="footer-divider">|</span>
-        <a
-          href="https://github.com/Dhairya-007"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-link"
-          >GitHub</a
-        >
-        <span class="footer-divider">|</span>
-        <a
-          href="https://www.linkedin.com/in/dhairya-oza-7723b2200/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-link"
-          >LinkedIn</a
-        >
-      </div>
-      <p class="footer-copyright">© {{ currentYear }} Dhairya Oza. All rights reserved.</p>
-    </div>
-  </footer>
+  </div>
 </div>
