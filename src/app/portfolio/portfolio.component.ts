@@ -228,7 +228,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       label: 'p50 speech to speech on voiceagent, measured end to end against an 800 ms budget',
     },
     {
-      value: '729',
+      value: '735',
       unit: 'tests',
       label: 'on datagrid-core, a headless grid engine published to npm with zero dependencies',
     },
@@ -438,9 +438,9 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'platform',
       categoryLabel: 'Platforms & Libraries',
       blurb:
-        'I got tired of grid libraries that want a licence key. So I wrote you the engine and left the drawing alone: frozen columns, multi-column sort, grouping with subtotals, tree rows, virtual scroll, range select, inline edit with undo, CSV out. No framework, no DOM, nothing in the dependency list. It\'s on npm. 729 tests, 0 runtime dependencies.',
+        'I got tired of grid libraries that want a licence key. So I wrote you the engine and left the drawing alone: frozen columns, multi-column sort, grouping with subtotals, tree rows, virtual scroll, range select, inline edit with undo, CSV out. No framework, no DOM, nothing in the dependency list. It\'s on npm. 735 tests, 0 runtime dependencies.',
       stack: ['TypeScript', 'npm', 'Zero deps'],
-      metric: '729 tests',
+      metric: '735 tests',
       code: 'https://github.com/Dhairya-007/datagrid-core',
       live: 'https://dhairya-007.github.io/datagrid-core/',
       featured: true,
@@ -606,20 +606,29 @@ export class PortfolioComponent implements OnInit, OnDestroy {
     {
       name: 'datagrid-core',
       registry: 'npm',
-      version: '0.1.0',
+      version: '0.2.0',
       blurb:
-        'I got tired of grid libraries that want a licence key. So I wrote you the engine and left the drawing alone. Frozen columns, multi-column sort, grouping with subtotals, tree rows, virtual scroll, range select, inline edit with undo, CSV out. All of it under 729 tests, and I keep it that way.',
-      metric: '729 tests, 0 dependencies',
+        'I got tired of grid libraries that want a licence key. So I wrote you the engine and left the drawing alone. Frozen columns, multi-column sort, grouping with subtotals, tree rows, virtual scroll, range select, inline edit with undo, CSV out. All of it under 735 tests, and I keep it that way.',
+      metric: '735 tests, 0 dependencies',
       code: 'https://github.com/Dhairya-007/datagrid-core',
       live: 'https://dhairya-007.github.io/datagrid-core/',
     },
     {
       name: 'lattice_core',
       registry: 'pub.dev',
-      version: '0.4.1',
+      version: '0.5.0',
       blurb:
         'I solved the same grid problem again, this time for Flutter. My Dart one. Sorting, filtering, grouping, aggregation, frozen columns, virtualization, editing. It\'s MIT. There\'s no paid tier waiting for you.',
       metric: 'published on pub.dev',
+      code: 'https://github.com/Dhairya-007/lattice',
+    },
+    {
+      name: 'lattice_flutter',
+      registry: 'pub.dev',
+      version: '0.2.0',
+      blurb:
+        'I wrote the widgets over that engine. Virtualized rows, frozen panes, a filter row, group headers that stay put while you scroll, inline editing. The theme follows whatever Material theme your app already has, light or dark. You\'ll need Flutter 3.47 or newer.',
+      metric: 'light and dark, no licence key',
       code: 'https://github.com/Dhairya-007/lattice',
     },
     {
