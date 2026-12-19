@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   ElementRef,
+  ViewChild,
   Inject,
   OnDestroy,
   OnInit,
@@ -33,6 +34,39 @@ interface EditorFile {
   lang: string;
 }
 
+/** A package I publish and keep releasing. */
+interface Library {
+  name: string;
+  registry: string;
+  version: string;
+  blurb: string;
+  metric?: string;
+  code: string;
+  live?: string;
+}
+
+/** An upstream project, and how many of my pull requests it has merged. */
+interface Upstream {
+  repo: string;
+  merged: number;
+  note: string;
+}
+
+/** One row in the command palette. */
+interface Command {
+  label: string;
+  hint: string;
+  kind: 'Go to file' | 'Project' | 'Link' | 'Theme';
+  /** Section id to scroll to. */
+  section?: string;
+  /** External address to open. */
+  href?: string;
+  /** Theme to apply. */
+  theme?: ThemeId;
+}
+
+export type ThemeId = 'night' | 'storm' | 'day';
+
 interface SkillGroup {
   title: string;
   items: string[];
@@ -57,6 +91,8 @@ interface Role {
   imports: [NgFor, NgIf, NgClass],
 })
 export class PortfolioComponent implements OnInit, OnDestroy {
+  @ViewChild('paletteInput') paletteInputRef?: ElementRef<HTMLInputElement>;
+
   constructor(private elRef: ElementRef, @Inject(PLATFORM_ID) private platformId: Object) { }
 
   readonly currentYear: number = new Date().getFullYear();
@@ -71,14 +107,13 @@ export class PortfolioComponent implements OnInit, OnDestroy {
     { id: 'about', name: 'about.md', ext: 'md', lang: 'Markdown' },
     { id: 'experience', name: 'experience.ts', ext: 'ts', lang: 'TypeScript' },
     { id: 'projects', name: 'projects.json', ext: 'json', lang: 'JSON' },
+    { id: 'opensource', name: 'open-source.md', ext: 'md', lang: 'Markdown' },
     { id: 'skills', name: 'skills.yaml', ext: 'yaml', lang: 'YAML' },
     { id: 'education', name: 'education.log', ext: 'log', lang: 'Log' },
     { id: 'contact', name: 'contact.css', ext: 'css', lang: 'CSS' },
   ];
 
-  readonly navSections = this.files;
   readonly activeSection = signal('home');
-  readonly menuOpen = signal(false);
   readonly sidebarOpen = signal(true);
 
   /** The file the editor reports as open, derived from where the reader is. */
@@ -92,6 +127,74 @@ export class PortfolioComponent implements OnInit, OnDestroy {
   readonly clock = signal('');
   private clockTimer?: ReturnType<typeof setInterval>;
 
+  // --------------------------------------------------------------- themes
+  readonly themes: { id: ThemeId; name: string }[] = [
+    { id: 'night', name: 'Tokyo Night' },
+    { id: 'storm', name: 'Tokyo Night Storm' },
+    { id: 'day', name: 'Tokyo Night Day' },
+  ];
+  readonly theme = signal<ThemeId>('night');
+  readonly themeName = computed(
+    () => this.themes.find((t) => t.id === this.theme())?.name ?? 'Tokyo Night',
+  );
+  private static readonly THEME_KEY = 'portfolio.theme';
+
+  // ------------------------------------------------------ command palette
+  readonly paletteOpen = signal(false);
+  readonly paletteQuery = signal('');
+  readonly paletteIndex = signal(0);
+
+  /** Everything the palette can reach: sections, projects, links, themes. */
+  private readonly commands = computed<Command[]>(() => [
+    ...this.files.map(
+      (f): Command => ({
+        label: f.name,
+        hint: f.lang,
+        kind: 'Go to file',
+        section: f.id,
+      }),
+    ),
+    ...this.projects.map(
+      (p): Command => ({
+        label: p.name,
+        hint: p.categoryLabel,
+        kind: 'Project',
+        href: p.live ?? p.code,
+      }),
+    ),
+    { label: 'Download resume', hint: 'PDF', kind: 'Link', href: this.resume },
+    { label: 'GitHub', hint: 'Dhairya-007', kind: 'Link', href: this.github },
+    { label: 'LinkedIn', hint: 'dhairya-oza', kind: 'Link', href: this.linkedin },
+    { label: 'Email', hint: this.email, kind: 'Link', href: 'mailto:' + this.email },
+    ...this.themes.map(
+      (t): Command => ({
+        label: 'Theme: ' + t.name,
+        hint: 'Colour theme',
+        kind: 'Theme',
+        theme: t.id,
+      }),
+    ),
+  ]);
+
+  /** Subsequence match, the way an editor's quick-open behaves. */
+  readonly paletteResults = computed<Command[]>(() => {
+    const q = this.paletteQuery().trim().toLowerCase();
+    const all = this.commands();
+    if (!q) return all.slice(0, 40);
+    return all
+      .filter((c) => PortfolioComponent.fuzzy(q, (c.label + ' ' + c.hint).toLowerCase()))
+      .slice(0, 40);
+  });
+
+  private static fuzzy(needle: string, haystack: string): boolean {
+    let i = 0;
+    for (const ch of haystack) {
+      if (ch === needle[i]) i++;
+      if (i === needle.length) return true;
+    }
+    return i === needle.length;
+  }
+
   private observer?: IntersectionObserver;
 
   // ------------------------------------------------------------- identity
@@ -104,12 +207,31 @@ export class PortfolioComponent implements OnInit, OnDestroy {
   readonly linkedin = 'https://www.linkedin.com/in/dhairya-oza-7723b2200/';
   readonly resume = 'assets/Dhairya-Oza-Resume.pdf';
 
-  /** Four numbers that carry the whole pitch, each traceable to real work. */
+  /**
+   * Four numbers, each naming the system it came from. A figure nobody can
+   * trace back to a thing I built is not worth the space.
+   */
   readonly headlineMetrics = [
-    { value: '99%', unit: '', label: 'of manual instrument configuration eliminated in production' },
-    { value: '5', unit: 'apps', label: 'retired and consolidated into one platform I lead' },
-    { value: '25-30', unit: 'engineers', label: 'across India, the USA and Italy on the same release' },
-    { value: '696', unit: 'ms', label: 'p50 end-to-end latency on a streaming voice agent' },
+    {
+      value: '99%',
+      unit: '',
+      label: 'of manual instrument setup gone: ~50 parameters pushed to 3 instrument families over BLE',
+    },
+    {
+      value: '5 to 1',
+      unit: '',
+      label: 'legacy apps retired into SyncIT, on Android, iOS and Windows from one Flutter codebase',
+    },
+    {
+      value: '696',
+      unit: 'ms',
+      label: 'p50 speech to speech on voiceagent, measured end to end against an 800 ms budget',
+    },
+    {
+      value: '729',
+      unit: 'tests',
+      label: 'on datagrid-core, a headless grid engine published to npm with zero dependencies',
+    },
   ];
 
   // ------------------------------------------------------------ experience
@@ -121,15 +243,15 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       period: 'July 2024 - Present',
       location: 'Ahmedabad, India',
       bullets: [
-        'Built a custom <strong>LLM agent harness</strong> and <strong>n8n</strong> automation now used daily by the engineering team, and integrated agentic frameworks (<strong>BMAD</strong>, <strong>GSD</strong>) into the delivery workflow, across the specification, review and release paths.',
-        'Proposed and shipped a <strong>.NET MAUI</strong> configuration application with the firmware team that writes ~50 parameters to 3 instrument families over BLE, <strong>eliminating over 99% of manual configuration effort</strong> in production.',
-        '<strong>Primary developer of SyncIT</strong>, Sensit’s next-generation instrument platform for Android, iOS and Windows. Took it from proof of concept to a production <strong>Flutter</strong> MVP with a <strong>25-30 person team across India, the USA and Italy</strong>, retiring <strong>5 legacy applications</strong> into SyncIT Lite and Plus.',
-        'Work directly against the deployed reality: gas-detection instruments in the field, technicians with no connectivity. Architected an offline-first <strong>ObjectBox</strong> layer with bidirectional cloud sync and automatic reconciliation, and improved app performance <strong>30-35%</strong> through schema and query optimization.',
-        'Engineered <strong>NestJS</strong> REST APIs behind an Angular platform with <strong>Kafka</strong> streaming, <strong>Redis</strong> caching and <strong>BullMQ</strong> queues for high-volume sensor data; built real-time <strong>HighCharts</strong> wind-rose plots and correction dashboards.',
-        'Structured a <strong>Melos monorepo</strong> with two product variants on a shared core and a log-parsing SDK; built the <strong>BLE, Wi-Fi, LAN and serial</strong> transport modules for log download, parsing, visualization, firmware update and multi-format export.',
-        'Containerized services with <strong>Docker</strong> on <strong>Kubernetes</strong> with CI/CD, and own SyncIT’s full release pipeline end to end: build generation, versioning, packaging and distribution on every platform.',
-        'Built a <strong>React Native</strong> BLE client that cut development effort <strong>40%</strong> through a shared codebase; refactored a legacy UWP application and optimized LiteDB queries for up to <strong>75% faster</strong> load times.',
-        'Partner with USA-based product managers, firmware engineers and QA on scope and rollout, mentor juniors, and run team task distribution in <strong>Wrike</strong>.',
+        'I built the <strong>LLM agent harness</strong> my team runs on now, plus the <strong>n8n</strong> automation round it. Then I pushed <strong>BMAD</strong> and <strong>GSD</strong> into how we write our specs, review code and cut releases. I didn\'t expect it to stick. And it did.',
+        'I proposed a <strong>.NET MAUI</strong> config app and built it with our firmware team. It writes about <strong>50 parameters</strong> to <strong>3 instrument families</strong> over <strong>BLE</strong>. That\'s <strong>over 99%</strong> of the manual setup gone, and nobody\'s typing those numbers by hand any more.',
+        'I\'m the primary developer on <strong>SyncIT</strong>. It\'s Sensit\'s next-generation instrument platform for Android, iOS and Windows, and I carried it from a proof of concept all the way to a production <strong>Flutter</strong> MVP with <strong>25 to 30 people</strong> spread across India, the USA and Italy. <strong>5 old apps</strong> went into it. They\'re all retired now.',
+        'Our users are gas technicians standing in a field with no signal. They can\'t wait for a sync. So I architected an offline-first <strong>ObjectBox</strong> layer with two-way cloud sync that reconciles itself, and I pulled <strong>30 to 35%</strong> more performance out of schema and query work while I was in there.',
+        'On the web side I wrote the <strong>NestJS</strong> APIs behind our <strong>Angular</strong> platform. <strong>Kafka</strong> streams the sensor volume. <strong>Redis</strong> caches it. <strong>BullMQ</strong> queues the slow parts, and the real-time <strong>HighCharts</strong> wind-rose plots on top are mine too.',
+        'I set up our <strong>Melos</strong> monorepo. Two product variants on one shared core, plus a log-parsing SDK, and the <strong>BLE, Wi-Fi, LAN and serial</strong> transport modules underneath it are all mine.',
+        'I containerise with <strong>Docker</strong> and deploy on <strong>Kubernetes</strong>. I own our release pipeline. Build, version, package, ship, on every platform, and when it breaks at midnight it\'s mine to fix.',
+        'I built a <strong>React Native</strong> <strong>BLE</strong> client that cut our dev effort <strong>40%</strong>, and I got a legacy UWP app\'s LiteDB queries up to <strong>75% faster</strong>. That one wasn\'t glamorous.',
+        'I work with product managers and QA in the USA and firmware engineers in Italy. I mentor the juniors on my team. Our task board\'s in <strong>Wrike</strong>, and I run it.',
       ],
       tech: [
         'LLM Agents',
@@ -158,9 +280,9 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       period: 'Jan 2024 - June 2024',
       location: 'Ahmedabad, India',
       bullets: [
-        'Built <strong>.NET MAUI</strong> applications for Android and iOS with <strong>BLE instrument communication</strong>, interfacing with IoT gas-detection hardware for field data collection.',
-        'Implemented <strong>offline-first cloud sync with conflict resolution</strong> so field technicians could keep working with no connectivity at all.',
-        'Produced <strong>wireframes and UI/UX designs</strong> with product managers, aligning technical specification with what industrial-safety users do on site.',
+        'I built <strong>.NET MAUI</strong> apps for Android and iOS that talk to IoT gas-detection hardware over <strong>BLE</strong> and pull the field data off it.',
+        'I added offline-first cloud sync with conflict resolution, because a technician in a basement hasn\'t got a signal and still has a job to finish.',
+        'I drew the wireframes with our product managers. Industrial-safety users don\'t want a pretty app. They want the number, so that\'s what I designed for.',
       ],
       tech: ['.NET MAUI', 'C#', 'BLE Protocol', 'SQLite', 'LiteDB', 'PostgreSQL', 'IoT', 'UI/UX'],
     },
@@ -170,8 +292,8 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       period: 'May 2023 - July 2023',
       location: 'Pune, India',
       bullets: [
-        'Built a <strong>Java</strong> and <strong>Selenium WebDriver</strong> test framework that raised coverage across critical workflows by <strong>90%</strong>.',
-        'Integrated it with <strong>Jenkins</strong> CI/CD to run on every commit, inside an Agile team with sprint planning, standups and retrospectives.',
+        'I built a <strong>Java</strong> and <strong>Selenium WebDriver</strong> test framework, and raised coverage on our critical workflows by <strong>90%</strong>.',
+        'Then I wired it into <strong>Jenkins</strong> so it ran on every commit. Standups, sprints, retros, the usual.',
       ],
       tech: ['Java', 'Selenium WebDriver', 'Jenkins', 'CI/CD', 'Agile'],
     },
@@ -281,7 +403,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'ai',
       categoryLabel: 'AI & LLM Systems',
       blurb:
-        'A low-latency streaming voice agent for telephony: speech in, transcript, LLM, speech out. Handles being interrupted mid-sentence, takes real calls over Twilio Media Streams, and records a per-turn latency trace for every exchange. The default configuration needs no API key and no network.',
+        'I wanted to know how low I could push voice latency on a laptop CPU. 696 ms p50, speech in to speech out, against an 800 ms budget. Whisper does the transcription. It takes real calls over Twilio. It handles you cutting it off mid-sentence, and it traces every turn for me. There\'s no API key and no network in the default setup.',
       stack: ['Python', 'Twilio', 'Whisper', 'WebSockets', 'Streaming'],
       metric: '696 ms p50 against an 800 ms budget',
       code: 'https://github.com/Dhairya-007/voiceagent',
@@ -294,7 +416,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'ai',
       categoryLabel: 'AI & LLM Systems',
       blurb:
-        'A typed agent harness for Claude. The loop is the easy part. This is the rest: tool inputs validated before they run, approval gates over parsed arguments, a context budget that clears stale tool output, and a verification pass that can send the model back for another attempt.',
+        'The agent loop is the easy part. This is the rest of it. I validate every tool input before it runs, gate the dangerous ones behind an approval, budget the context so stale output gets dropped, and run a verification pass that can send Claude back to try again. 39 tests, and it doesn\'t touch the network.',
       stack: ['TypeScript', 'Zod', 'Anthropic SDK'],
       metric: '39 tests · no network',
       code: 'https://github.com/Dhairya-007/agent-harness',
@@ -305,7 +427,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'ai',
       categoryLabel: 'AI & LLM Systems',
       blurb:
-        'Grounded document Q&A. Hybrid BM25 and dense retrieval fused by rank, behind a NestJS API with a Next.js UI. Retrieval is a tool the model calls repeatedly rather than a prompt prefix, and an answer that cites nothing is rejected and sent back.',
+        'Grounded document Q&A. I fused BM25 and dense retrieval by rank, put a NestJS API in front and a Next.js UI on top. Retrieval\'s a tool my model calls as often as it needs, not a prompt prefix. If your answer cites nothing, I reject it and I send it back. 52 tests.',
       stack: ['NestJS', 'Next.js', 'TypeScript', 'Vector Search'],
       metric: '52 tests',
       code: 'https://github.com/Dhairya-007/rag-service',
@@ -316,7 +438,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'platform',
       categoryLabel: 'Platforms & Libraries',
       blurb:
-        'A headless data grid engine for TypeScript that draws nothing at all. Frozen columns, multi-column sorting, grouping with subtotals, tree rows, virtual scrolling, range selection, inline editing with undo and CSV export, with no framework, no DOM and no licence key. Published on npm with zero dependencies.',
+        'I got tired of grid libraries that want a licence key. So I wrote you the engine and left the drawing alone: frozen columns, multi-column sort, grouping with subtotals, tree rows, virtual scroll, range select, inline edit with undo, CSV out. No framework, no DOM, nothing in the dependency list. It\'s on npm. 729 tests, 0 runtime dependencies.',
       stack: ['TypeScript', 'npm', 'Zero deps'],
       metric: '729 tests',
       code: 'https://github.com/Dhairya-007/datagrid-core',
@@ -328,7 +450,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'systems',
       categoryLabel: 'Systems & Tooling',
       blurb:
-        'Automated static analysis on top of SonarQube Community Edition, adding the security engines Community Edition does not ship. Point it at a repository: it detects the languages present, runs Semgrep, gitleaks, Trivy, OSV and Checkov, and merges everything into one deduplicated dashboard.',
+        'SonarQube Community Edition won\'t ship the security engines. So I bolted them on. Point it at a repo. It\'ll work out which languages are in there, run Semgrep, gitleaks, Trivy, OSV and Checkov, dedupe the lot and hand you 1 dashboard.',
       stack: ['Rust', 'SonarQube', 'Semgrep', 'Trivy', 'Docker'],
       metric: '5 engines, one report',
       code: 'https://github.com/Dhairya-007/opensast',
@@ -339,7 +461,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'interactive',
       categoryLabel: 'Games & Interactive',
       blurb:
-        'A Python pipeline that compiles a Formula 1 race into a shareable 3D browser replay: 3D circuits, broadcast graphics, onboard multiview, real engine sound and team radio, with the race story found automatically. Tuning the overtake detector cut false passes at the 2025 Monaco GP from 72 to 12.',
+        'I compile a Formula 1 race into a 3D replay you can open in a browser. Circuits, broadcast graphics, onboard multiview, real engine audio, team radio. It finds the story of the race on its own. My overtake detector took false passes at Monaco 2025 from 72 down to 12. I\'m still tuning it.',
       stack: ['Python', 'NumPy', 'Three.js', 'Web Audio', 'pytest'],
       metric: 'false passes 72 → 12',
       code: 'https://github.com/Dhairya-007/lights-out',
@@ -351,7 +473,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'platform',
       categoryLabel: 'Platforms & Libraries',
       blurb:
-        'A hundred image, video, maths and developer tools that run entirely on your own machine, in a browser tab or as a desktop app. No server, no account, no watermark, no file size limit, and the privacy claim is verifiable rather than asserted.',
+        '100 tools. Not one uploads your files. Image, video, maths and developer work, running on your own machine, in a browser tab or as a desktop app. Chrome, Edge, Safari, whatever you\'ve got. You can go and verify that yourself.',
       stack: ['TypeScript', 'WebAssembly', 'Desktop', 'PWA'],
       metric: '100 tools, zero uploads',
       code: 'https://github.com/Dhairya-007/toolbay',
@@ -361,7 +483,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'platform',
       categoryLabel: 'Platforms & Libraries',
       blurb:
-        'The same grid problem solved for Flutter: sorting, filtering, grouping, aggregation, frozen columns, virtualization and editing, open source and MIT, with no licence key and no paid tier.',
+        'The same grid problem, solved again for Flutter. Sorting, filtering, grouping, aggregation, frozen columns, virtualization, editing. It\'s MIT. There\'s no paid tier waiting for you.',
       stack: ['Dart', 'Flutter'],
       code: 'https://github.com/Dhairya-007/lattice',
     },
@@ -370,7 +492,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'platform',
       categoryLabel: 'Platforms & Libraries',
       blurb:
-        'A digital agency platform: marketing site plus a full admin panel, dual light and dark theming throughout, and a typed Prisma data layer behind a NestJS API.',
+        'A marketing site and a full admin panel I built for a digital agency. It\'s light and dark throughout, with a typed Prisma data layer and my NestJS API behind it. 2 themes, 1 codebase.',
       stack: ['Next.js 14', 'NestJS', 'Prisma', 'PostgreSQL'],
       metric: 'full admin panel',
       code: 'https://github.com/Dhairya-007/citrine-growth',
@@ -380,7 +502,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'platform',
       categoryLabel: 'Platforms & Libraries',
       blurb:
-        'Split shared expenses in three taps. No account, no server, works offline. Integer-only money logic, balances reduced to the shortest list of who pays whom, and sharing through a read-only link with the whole group packed inside it.',
+        'Splitting a dinner bill shouldn\'t need an account. Mine does it in 3 taps, offline, with no server anywhere. React and Vite under it. I keep your money in integers so it never drifts, cut the balances down to the shortest list of who owes whom, and pack your whole group into a link you can send.',
       stack: ['React', 'TypeScript', 'Vite', 'PWA'],
       metric: 'offline-first',
       code: 'https://github.com/Dhairya-007/billber',
@@ -390,7 +512,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'platform',
       categoryLabel: 'Platforms & Libraries',
       blurb:
-        'A self-hostable multiplayer drawing-and-guessing game: an authoritative real-time game server with per-player information hiding, a drawing protocol that stays in sync, and three game modes. One Node process and a static bundle.',
+        'Draw, guess, argue. I wrote an authoritative game server that hides what you shouldn\'t see, a drawing protocol that stays in sync, and 3 modes to play. It\'s 1 Node process and a static bundle. You can host it yourself.',
       stack: ['TypeScript', 'Node.js', 'WebSockets', 'Canvas'],
       metric: '3 game modes',
       code: 'https://github.com/Dhairya-007/scrawl',
@@ -400,7 +522,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'platform',
       categoryLabel: 'Platforms & Libraries',
       blurb:
-        'A client site for an investment firm: ten content sections, tuned for load performance and cross-browser support, shipped and still running.',
+        'A site I built for an investment firm. 10 sections, tuned for load time and for old browsers. It\'s been running ever since.',
       stack: ['Angular', 'TypeScript', 'Netlify'],
       live: 'https://siddheshwariinvestment.netlify.app/',
     },
@@ -409,7 +531,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'systems',
       categoryLabel: 'Systems & Tooling',
       blurb:
-        'The site you are reading, built as a VS Code window. Angular 20 on zoneless change detection, server-side rendered and prerendered so every word is readable before any JavaScript runs. All state is signals, because plain fields silently never re-render under zoneless.',
+        'The thing you\'re reading, drawn as a VS Code window. Angular 20, zoneless, server-rendered and prerendered so every word is there before my JavaScript loads. All my state is signals. Netlify serves it. Under zoneless a plain field just silently never re-renders.',
       stack: ['Angular 20', 'SSR', 'Signals', 'Netlify'],
       code: 'https://github.com/Dhairya-007/portfolio',
       live: 'https://dhairyaoza007.netlify.app/',
@@ -418,7 +540,8 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       name: 'DSA',
       category: 'systems',
       categoryLabel: 'Systems & Tooling',
-      blurb: 'Where the data structures and algorithms practice lives. The fundamentals, kept sharp.',
+      blurb:
+        'Where I keep my data structures and algorithms practice. They\'re the fundamentals, and I keep them sharp.',
       stack: ['Java'],
       code: 'https://github.com/Dhairya-007/DSA',
     },
@@ -427,7 +550,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'interactive',
       categoryLabel: 'Games & Interactive',
       blurb:
-        'A browser puzzle game: 50 hand-built levels, instruction-driven gameplay, a timer system, scoring and level progression, all client-side with no backend.',
+        '50 levels I hand-built for you, a timer, scoring and progression. All of it client side. There\'s no backend at all.',
       stack: ['Next.js', 'TypeScript', 'CSS3'],
       metric: '50 levels',
       code: 'https://github.com/Dhairya-007/detonator',
@@ -438,7 +561,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'interactive',
       categoryLabel: 'Games & Interactive',
       blurb:
-        'A river gone dark and a hundred and eight diyas waiting: light one and the flame finds the next. A small browser piece about Diwali, written to be opened on a phone and handed to someone.',
+        'A river gone dark and 108 diyas waiting. You light one, and the flame finds the next. I wrote it for Diwali, to be opened on your phone and handed to somebody.',
       stack: ['JavaScript', 'Canvas'],
       metric: '108 diyas',
       code: 'https://github.com/Dhairya-007/roshni',
@@ -449,7 +572,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'interactive',
       categoryLabel: 'Games & Interactive',
       blurb:
-        'Four colours, sixteen ghoda, one argument. Classic ludo in the browser with computer opponents that hunt you. They count the squares behind them before stepping into your range. Pure SVG board, nothing to download.',
+        '4 colours, 16 ghoda, 1 argument. I gave my computer opponents a scoring function, so they count the squares behind them before they step into your range. It\'s a pure SVG board. Nothing to download.',
       stack: ['React', 'Vite', 'SVG'],
       metric: 'scoring AI',
       code: 'https://github.com/Dhairya-007/ludo-katta',
@@ -459,7 +582,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'interactive',
       categoryLabel: 'Games & Interactive',
       blurb:
-        'Snakes and ladders the way it gets played at home, with hand-drawn SVG snakes and a 3D dice that rolls instead of flashing a number.',
+        'Snakes and ladders the way we actually played it at home. I drew the snakes by hand. Your dice rolls in 3D instead of flashing a number at you.',
       stack: ['React', 'Vite', 'SVG'],
       code: 'https://github.com/Dhairya-007/saap-sidi',
     },
@@ -468,10 +591,85 @@ export class PortfolioComponent implements OnInit, OnDestroy {
       category: 'interactive',
       categoryLabel: 'Games & Interactive',
       blurb:
-        'A desi Ahmedabad property board game. Buy, trade and bankrupt your friends across the city. Frontend only.',
+        'A desi Ahmedabad property board game. Buy, trade and bankrupt your friends across the city. It\'s frontend only, and it\'s mine.',
       stack: ['React', 'Vite'],
       code: 'https://github.com/Dhairya-007/amdavad-business',
     },
+  ];
+
+  // ---------------------------------------------------------- open source
+  /** Counts come from the GitHub search API, merged pull requests only. */
+  readonly upstreamMerged = 162;
+  readonly upstreamOpen = 17;
+
+  readonly libraries: Library[] = [
+    {
+      name: 'datagrid-core',
+      registry: 'npm',
+      version: '0.1.0',
+      blurb:
+        'I got tired of grid libraries that want a licence key. So I wrote you the engine and left the drawing alone. Frozen columns, multi-column sort, grouping with subtotals, tree rows, virtual scroll, range select, inline edit with undo, CSV out. All of it under 729 tests, and I keep it that way.',
+      metric: '729 tests, 0 dependencies',
+      code: 'https://github.com/Dhairya-007/datagrid-core',
+      live: 'https://dhairya-007.github.io/datagrid-core/',
+    },
+    {
+      name: 'lattice_core',
+      registry: 'pub.dev',
+      version: '0.4.1',
+      blurb:
+        'I solved the same grid problem again, this time for Flutter. My Dart one. Sorting, filtering, grouping, aggregation, frozen columns, virtualization, editing. It\'s MIT. There\'s no paid tier waiting for you.',
+      metric: 'published on pub.dev',
+      code: 'https://github.com/Dhairya-007/lattice',
+    },
+    {
+      name: 'opensast',
+      registry: 'Docker',
+      version: '0.2.1',
+      blurb:
+        'SonarQube Community Edition won\'t ship the security engines. So I bolted them on. You\'ll get 1 dashboard. Semgrep, gitleaks, Trivy, OSV, Checkov and Trufflehog, all deduplicated into it, and it\'ll write you a CycloneDX or SPDX SBOM too.',
+      metric: '6 engines, 1 report',
+      code: 'https://github.com/Dhairya-007/opensast',
+    },
+    {
+      name: 'toolbay',
+      registry: 'web + desktop',
+      version: '100 tools',
+      blurb:
+        '100 tools. Not one uploads your files. Image, video, maths and developer work, all of it running on your own machine, in a Chrome tab or as a desktop app.',
+      metric: 'no server, no account',
+      code: 'https://github.com/Dhairya-007/toolbay',
+    },
+    {
+      name: 'agent-harness',
+      registry: 'TypeScript',
+      version: 'MIT',
+      blurb:
+        'I validate every tool input before it runs. I gate the dangerous ones behind an approval, budget the context so stale output gets dropped, and run a verification pass that can send Claude back to try again. It\'s the boring half. Nobody writes it. I use mine daily.',
+      metric: '39 tests, no network',
+      code: 'https://github.com/Dhairya-007/agent-harness',
+    },
+  ];
+
+  readonly upstream: Upstream[] = [
+    { repo: 'apache/camel', merged: 130, note: 'header metadata, doclint, flaky concurrency tests, CI' },
+    { repo: 'simolus3/drift', merged: 5, note: 'Dart persistence' },
+    { repo: 'apache/superset', merged: 4, note: 'release tooling and DAOs' },
+    { repo: 'python/typeshed', merged: 4, note: 'type stubs' },
+    { repo: 'python/peps', merged: 3, note: 'enhancement proposals' },
+    { repo: 'netty/netty', merged: 2, note: 'async networking' },
+    { repo: 'micronaut-projects/micronaut-core', merged: 2, note: 'JVM framework' },
+    { repo: 'python/cpython', merged: 1, note: 'the language itself' },
+    { repo: 'elastic/elasticsearch', merged: 1, note: 'search engine' },
+    { repo: 'quarkusio/quarkus', merged: 1, note: 'JVM framework' },
+    { repo: 'home-assistant/core', merged: 1, note: 'home automation' },
+    { repo: 'apache/apisix', merged: 1, note: 'API gateway' },
+    { repo: 'apache/libcloud', merged: 1, note: 'cloud abstraction' },
+    { repo: 'apache/iceberg-python', merged: 1, note: 'table format' },
+    { repo: 'more-itertools/more-itertools', merged: 1, note: 'Python iterables' },
+    { repo: 'dart-lang/shelf', merged: 1, note: 'Dart web middleware' },
+    { repo: 'dart-lang/native', merged: 1, note: 'Dart FFI' },
+    { repo: 'dart-lang/tools', merged: 1, note: 'Dart tooling' },
   ];
 
   readonly visibleProjects = computed(() => {
@@ -525,6 +723,7 @@ export class PortfolioComponent implements OnInit, OnDestroy {
     this.observeSections();
     window.addEventListener('keydown', this.onKeydown);
 
+    this.restoreTheme();
     this.tickClock();
     this.clockTimer = setInterval(() => this.tickClock(), 30_000);
 
@@ -586,15 +785,120 @@ export class PortfolioComponent implements OnInit, OnDestroy {
   }
 
   private onKeydown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape') this.menuOpen.set(false);
+    const mod = event.metaKey || event.ctrlKey;
+
+    // Quick open, on the bindings the editor itself uses.
+    if (mod && (event.key === 'k' || event.key === 'p')) {
+      event.preventDefault();
+      this.openPalette();
+      return;
+    }
+
+    // Toggle the explorer, as VS Code does.
+    if (mod && event.key === 'b') {
+      event.preventDefault();
+      this.toggleSidebar();
+      return;
+    }
+
+    if (!this.paletteOpen()) {
+      if (event.key === 'Escape' && window.innerWidth <= 860) this.sidebarOpen.set(false);
+      return;
+    }
+
+    switch (event.key) {
+      case 'Escape':
+        event.preventDefault();
+        this.closePalette();
+        break;
+      case 'ArrowDown':
+        event.preventDefault();
+        this.movePalette(1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.movePalette(-1);
+        break;
+      case 'Enter': {
+        event.preventDefault();
+        const hit = this.paletteResults()[this.paletteIndex()];
+        if (hit) this.runCommand(hit);
+        break;
+      }
+    }
   };
 
-  toggleMenu(): void {
-    this.menuOpen.update((open) => !open);
+  // ------------------------------------------------------ command palette
+  openPalette(): void {
+    this.paletteQuery.set('');
+    this.paletteIndex.set(0);
+    this.paletteOpen.set(true);
+    if (!isPlatformBrowser(this.platformId)) return;
+    // The input is created by the *ngIf above, so it only exists once change
+    // detection has run for this signal write.
+    setTimeout(() => this.paletteInputRef?.nativeElement.focus(), 0);
+  }
+
+  closePalette(): void {
+    this.paletteOpen.set(false);
+  }
+
+  onPaletteInput(value: string): void {
+    this.paletteQuery.set(value);
+    this.paletteIndex.set(0);
+  }
+
+  private movePalette(delta: number): void {
+    const total = this.paletteResults().length;
+    if (!total) return;
+    this.paletteIndex.set((this.paletteIndex() + delta + total) % total);
+  }
+
+  runCommand(command: Command): void {
+    this.closePalette();
+    if (command.theme) {
+      this.setTheme(command.theme);
+      return;
+    }
+    if (command.section) {
+      this.scrollToSection(command.section);
+      return;
+    }
+    if (command.href && isPlatformBrowser(this.platformId)) {
+      const external = !command.href.startsWith('mailto:');
+      window.open(command.href, external ? '_blank' : '_self', 'noopener');
+    }
+  }
+
+  // --------------------------------------------------------------- themes
+  setTheme(id: ThemeId): void {
+    this.theme.set(id);
+    if (!isPlatformBrowser(this.platformId)) return;
+    document.documentElement.setAttribute('data-theme', id);
+    try {
+      localStorage.setItem(PortfolioComponent.THEME_KEY, id);
+    } catch {
+      /* private browsing: the theme simply will not persist */
+    }
+  }
+
+  cycleTheme(): void {
+    const order = this.themes.map((t) => t.id);
+    this.setTheme(order[(order.indexOf(this.theme()) + 1) % order.length]);
+  }
+
+  private restoreTheme(): void {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(PortfolioComponent.THEME_KEY);
+    } catch {
+      /* ignore */
+    }
+    const id = this.themes.find((t) => t.id === stored)?.id ?? 'night';
+    this.setTheme(id);
   }
 
   scrollToSection(id: string): void {
-    this.menuOpen.set(false);
     if (!isPlatformBrowser(this.platformId)) return;
     if (window.innerWidth <= 860) this.sidebarOpen.set(false);
     const el = this.elRef.nativeElement.querySelector(`#${id}`);

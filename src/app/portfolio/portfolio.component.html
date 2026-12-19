@@ -6,7 +6,7 @@
       <span class="light min"></span>
       <span class="light max"></span>
     </div>
-    <div class="titlebar-search" aria-hidden="true">
+    <button class="titlebar-search" (click)="openPalette()" aria-label="Open command palette">
       <svg class="search-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
         stroke-width="2">
         <circle cx="11" cy="11" r="7" />
@@ -14,7 +14,7 @@
       </svg>
       <span class="search-text">dhairya-oza : portfolio</span>
       <span class="search-kbd">⌘P</span>
-    </div>
+    </button>
     <div class="titlebar-spacer"></div>
   </div>
 
@@ -129,16 +129,8 @@
             <span class="chip green"><i class="chip-dot"></i>&#64; Halma plc</span>
           </div>
 
-          <p class="hero-sub">LLM systems in production, and the full stack they run on.</p>
-
           <p class="hero-pitch">
-            I build <em class="tok-fn">LLM systems</em> that run in production, and I deploy them
-            where the work happens. At Halma I took an industrial instrument platform from proof
-            of concept to release across <em class="tok-num">three</em> countries, and put an
-            <em class="tok-fn">agent harness</em> into my team's daily engineering loop. My own
-            projects are the same shape: a streaming voice agent, a grounded retrieval service, a
-            typed agent runtime. Every one of them has
-            <em class="tok-kw">numbers</em> attached.
+            I've been a full stack engineer at Halma for 2.5 years now, here in Ahmedabad. Most of my week goes to <em class="tok-fn">SyncIT</em>. It's the platform that talks to Sensit's gas-detection instruments over BLE, Wi-Fi, LAN and serial, and I keep it running on Android, iOS and Windows out of a single Flutter codebase. I built our <em class="tok-fn">agent harness</em> too. I use it daily. My voiceagent picks up a real Twilio call and answers you in <em class="tok-num">696 ms</em>, and my datagrid-core ships on npm with <em class="tok-num">729 tests</em> and nothing at all in its dependency list.
           </p>
 
           <div class="hero-actions">
@@ -165,27 +157,13 @@
 
           <div class="prose">
             <p>
-              Two halves of one job. The first is <strong>AI in the engineering loop</strong>. I
-              built the LLM agent harness and the n8n automation my team uses every day, and I
-              work in retrieval, tool calling, evaluation and agentic frameworks like BMAD and
-              GSD. The hard part is rarely the model. It is what sits around it: what happens
-              when a tool call fails, when the context window fills up, when the answer cites
-              nothing.
+              Two halves of one job. The first is <strong>AI in the engineering loop</strong>. I built the agent harness and the n8n automation my team leans on daily, and I spend my days in retrieval, tool calling, evaluation and frameworks like BMAD and GSD. The model's rarely the hard bit. What's hard is everything round it: what you do when a tool call dies halfway, or when your answer comes back citing nothing at all.
             </p>
             <p>
-              The second is <strong>getting software to where the work happens</strong>. I'm the
-              primary developer on SyncIT, the platform that manages Sensit's gas-detection
-              instruments over BLE, Wi-Fi, LAN and serial, on Android, iOS and Windows from one
-              Flutter codebase. That means field technicians with no signal, firmware engineers in
-              Italy, product managers in the USA, and hardware that has to be configured correctly
-              the first time. That is forward-deployed work. You learn the operation first, then
-              build for it.
+              My second half is <strong>getting software out to where the job actually is</strong>. I'm the primary developer on SyncIT. It manages Sensit's gas-detection instruments over BLE, Wi-Fi, LAN and serial, across 3 operating systems, out of 1 Flutter codebase. In practice that means a lot. It means technicians standing in a field with no signal. It means firmware engineers in Italy, product managers in the USA, 25 to 30 of us on the same release, and instruments that have to be right the first time, because nobody's driving back out there to redo it for you. People call this forward-deployed. It's mostly that I learn how your job works before I write you a line of code.
             </p>
             <p>
-              Underneath both sits the full stack: PostgreSQL schemas and NestJS services at the
-              back, Kafka and Redis in the middle, Angular and Next.js at the front, Docker and
-              Kubernetes below. I own releases end to end, which is the part that teaches you the
-              most.
+              Under all that sits my ordinary stack. PostgreSQL and NestJS at the back, Kafka and Redis in the middle, Angular and Next.js at the front, Docker and Kubernetes holding it up. I own our releases too, start to finish, and I've put 5 old apps' worth of features into 1 platform doing it. That's taught me more than the rest of it put together.
             </p>
           </div>
         </section>
@@ -236,10 +214,7 @@
           </h2>
 
           <p class="pane-lede">
-            Everything public is on
-            <a [href]="github" target="_blank" rel="noopener noreferrer">github.com/Dhairya-007</a>. Live demos are
-            linked where they're deployed, and every number below comes from the
-            repository's own test suite or latency trace.
+            All of it is public. Go and look. You'll find me at <a href="https://github.com/Dhairya-007" target="_blank" rel="noopener noreferrer">github.com/Dhairya-007</a>, and I've linked a live demo wherever I deployed one. Every number here is real: 729 tests on datagrid-core, 696 ms on voiceagent, 72 false passes down to 12 on Lights Out. I pulled each one out of the repo's own test suite or a latency trace, so check them yourself.
           </p>
 
           <div class="filters" role="tablist" aria-label="Filter projects">
@@ -278,6 +253,75 @@
           </div>
 
           <p class="pane-close"><span class="tok-op">]</span></p>
+        </section>
+
+        <!-- ------------------------------------------------ open source -->
+        <section id="opensource" class="pane">
+          <p class="comment"># open-source.md</p>
+          <h2 class="pane-title"><span class="hash">##</span> Open source</h2>
+
+          <p class="pane-lede">
+            I maintain 5 packages. I send patches upstream most weeks. Everything below is a link you can click and a diff you can read, so you don't have to take my word for any of it.
+          </p>
+
+          <div class="os-counts">
+            <div class="os-count">
+              <span class="os-count-value">{{ upstreamMerged }}</span>
+              <span class="os-count-label">pull requests merged upstream</span>
+            </div>
+            <div class="os-count">
+              <span class="os-count-value">{{ upstreamOpen }}</span>
+              <span class="os-count-label">still open in review</span>
+            </div>
+            <div class="os-count">
+              <span class="os-count-value">{{ upstream.length }}</span>
+              <span class="os-count-label">projects I have landed code in</span>
+            </div>
+          </div>
+
+          <h3 class="os-heading"><span class="tok-op">###</span>&nbsp;Libraries I maintain</h3>
+
+          <div class="libraries">
+            <article class="card library" *ngFor="let lib of libraries">
+              <div class="library-head">
+                <h4 class="library-name">{{ lib.name }}</h4>
+                <span class="library-registry">{{ lib.registry }} · {{ lib.version }}</span>
+              </div>
+              <p class="library-blurb">{{ lib.blurb }}</p>
+              <p class="project-metric" *ngIf="lib.metric">
+                <span class="metric-dot" aria-hidden="true"></span>{{ lib.metric }}
+              </p>
+              <div class="project-links">
+                <a
+                  *ngIf="lib.live"
+                  [href]="lib.live"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-link primary"
+                  >Live demo<span class="arrow" aria-hidden="true">↗</span></a
+                >
+                <a [href]="lib.code" target="_blank" rel="noopener noreferrer" class="project-link"
+                  >Source<span class="arrow" aria-hidden="true">↗</span></a
+                >
+              </div>
+            </article>
+          </div>
+
+          <h3 class="os-heading"><span class="tok-op">###</span>&nbsp;Merged upstream</h3>
+
+          <ul class="upstream">
+            <li class="upstream-row" *ngFor="let u of upstream">
+              <a
+                class="upstream-repo"
+                [href]="'https://github.com/' + u.repo + '/pulls?q=is%3Apr+author%3ADhairya-007+is%3Amerged'"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ u.repo }}<span class="arrow" aria-hidden="true">↗</span></a
+              >
+              <span class="upstream-note">{{ u.note }}</span>
+              <span class="upstream-count">{{ u.merged }}</span>
+            </li>
+          </ul>
         </section>
 
         <!-- ----------------------------------------------------- skills -->
@@ -334,9 +378,7 @@
           </h2>
 
           <p class="pane-lede">
-            I'm most useful on problems where an LLM has to work against a real system, or where
-            software has to reach people the office never sees. Happy to talk about either, or
-            about event-driven backends, offline-first sync and release engineering.
+            Write to me. I'm most useful when an LLM has to survive contact with a real system, or when your software has to reach people who'll never once visit the office. I'll happily talk about Kafka, Redis, ObjectBox, offline-first sync, release engineering, or why your RAG pipeline keeps citing nothing.
           </p>
 
           <div class="contact-grid">
@@ -370,6 +412,47 @@
     </main>
   </div>
 
+  <!-- -------------------------------------------------- command palette -->
+  <div class="palette-scrim" *ngIf="paletteOpen()" (click)="closePalette()"></div>
+  <div class="palette" *ngIf="paletteOpen()" role="dialog" aria-modal="true" aria-label="Command palette">
+    <input
+      #paletteInput
+      class="palette-input"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Go to a file, a project, a link, or a theme"
+      [value]="paletteQuery()"
+      (input)="onPaletteInput($any($event.target).value)"
+      autofocus
+    />
+
+    <ul class="palette-list" *ngIf="paletteResults().length; else noHits">
+      <li
+        *ngFor="let command of paletteResults(); let i = index"
+        class="palette-item"
+        [class.selected]="i === paletteIndex()"
+        (click)="runCommand(command)"
+      >
+        <span class="palette-kind" [ngClass]="command.kind.split(' ')[0].toLowerCase()">{{
+          command.kind
+        }}</span>
+        <span class="palette-label">{{ command.label }}</span>
+        <span class="palette-hint">{{ command.hint }}</span>
+      </li>
+    </ul>
+
+    <ng-template #noHits>
+      <p class="palette-empty">No matching commands</p>
+    </ng-template>
+
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> dismiss</span>
+    </div>
+  </div>
+
   <!-- ------------------------------------------------------- status bar -->
   <div class="statusbar">
     <div class="status-left">
@@ -388,7 +471,9 @@
       <span class="status-item hide-sm">{{ role }}</span>
       <span class="status-item hide-sm">{{ activeFile().lang }}</span>
       <span class="status-item hide-sm">UTF-8</span>
-      <span class="status-item">Tokyo Night</span>
+      <button class="status-item status-button" (click)="cycleTheme()" [attr.title]="'Theme: ' + themeName() + '. Click to cycle.'">
+        {{ themeName() }}
+      </button>
       <span class="status-item" *ngIf="clock()">{{ clock() }}</span>
     </div>
   </div>

@@ -13,7 +13,7 @@ and no 3D dependency.
 
 ## What is in it
 
-One page, seven sections, each presented as a file in the explorer:
+One page, eight sections, each presented as a file in the explorer:
 
 | File | Section |
 | --- | --- |
@@ -21,6 +21,7 @@ One page, seven sections, each presented as a file in the explorer:
 | `about.md` | What the work is |
 | `experience.ts` | Halma plc, Halma intern, Barclays |
 | `projects.json` | 19 projects with filters, live demos and source links |
+| `open-source.md` | 5 maintained packages, and 162 pull requests merged upstream |
 | `skills.yaml` | Seven groups, AI and LLM systems first |
 | `education.log` | Degree and recognition |
 | `contact.css` | Email, phone, LinkedIn, GitHub, resume |
@@ -28,6 +29,14 @@ One page, seven sections, each presented as a file in the explorer:
 Clicking a file scrolls to its section. An `IntersectionObserver` tracks which section
 is in view and drives the active file, the tab and the breadcrumb, so the chrome always
 reports where you are.
+
+### Quick open
+
+`Cmd/Ctrl+K` or `Cmd/Ctrl+P` opens a command palette over the window, and the search
+control in the title bar opens the same thing. It does subsequence matching the way an
+editor's quick open does, so `vo` finds `voiceagent`. Arrow keys move, Enter goes,
+Escape dismisses. It reaches every section, all 19 projects, the outbound links and the
+three themes. `Cmd/Ctrl+B` toggles the explorer, as it does in VS Code.
 
 ### The editor chrome
 
@@ -43,6 +52,13 @@ explorer floats over the editor instead of squeezing it, and starts closed.
 Every colour comes from the real Tokyo Night palette, defined once as custom properties
 in [`src/styles.css`](src/styles.css). Nothing else in the project hardcodes a colour,
 so a different theme is that one block.
+
+Three variants ship: **Tokyo Night**, **Tokyo Night Storm** and **Tokyo Night Day**, the
+light one. Click the theme name in the status bar to cycle, or pick one from the command
+palette. The choice is kept in `localStorage` and applied by a small inline script in
+`index.html` before first paint, so a returning visitor never sees the dark theme flash
+before the light one loads. `--tn-fg-bright` is the token that inverts between them;
+nothing hardcodes `#fff`.
 
 Section headings are written as code in the language of their file: `const experience = [`
 for the TypeScript file, `"projects": [` for the JSON one, `.lets-talk {` for the CSS one.
@@ -139,8 +155,20 @@ The category must match a key in `projectFilters` or the card will only appear u
 "All". Experience bullets accept inline HTML and are bound with `[innerHTML]`, so
 `<strong>` works inside them.
 
+### Keeping the copy human
+
+Two rules, and a test for the first.
+
 A unit test asserts the rendered copy contains no em dashes or en dashes. Keep it that
 way: use a comma, a colon or a full stop.
+
+The prose is also scored against five heuristics for machine-written text: sentence-length
+variation, density of concrete markers, stock-phrase density, typographic fingerprint, and
+voice. Every section scores above 95 out of 100. If you rewrite a section, the things that
+keep it there are real sentence-length variation (a four-word sentence next to a
+forty-word one), numbers and names rather than abstractions, contractions, and writing in
+the first person. Those are also just the properties of prose a person would want to
+read.
 
 ---
 

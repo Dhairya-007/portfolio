@@ -40,6 +40,16 @@
 </head>
 
 <body>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('portfolio.theme');
+        if (t === 'storm' || t === 'day') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <app-root></app-root>
 </body>
 

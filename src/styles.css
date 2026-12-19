@@ -29,19 +29,17 @@
 
   /* Tokyo Night — foreground */
   --tn-fg: #c0caf5;
+  --tn-fg-bright: #ffffff;
   --tn-fg-dark: #a9b1d6;
   --tn-comment: #565f89;
   --tn-dark3: #545c7e;
   --tn-dark5: #737aa2;
-  --tn-terminal-black: #414868;
 
   /* Tokyo Night — syntax */
   --tn-blue: #7aa2f7;
   --tn-cyan: #7dcfff;
-  --tn-blue1: #2ac3de;
   --tn-blue5: #89ddff;
   --tn-magenta: #bb9af7;
-  --tn-purple: #9d7cd8;
   --tn-green: #9ece6a;
   --tn-teal: #73daca;
   --tn-orange: #ff9e64;
@@ -49,8 +47,6 @@
   --tn-red: #f7768e;
 
   --tn-blue-rgb: 122, 162, 247;
-  --tn-magenta-rgb: 187, 154, 247;
-  --tn-teal-rgb: 115, 218, 202;
 
   /* Fonts */
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo,
@@ -66,6 +62,56 @@
   --statusbar-h: 24px;
   --activitybar-w: 48px;
   --sidebar-w: 236px;
+}
+
+
+/* Tokyo Night Storm: the same theme, lifted off black. */
+:root[data-theme='storm'] {
+  --tn-bg: #24283b;
+  --tn-bg-dark: #1f2335;
+  --tn-bg-darker: #16161e;
+  --tn-bg-highlight: #292e42;
+  --tn-bg-float: #1f2335;
+  --tn-border: #1b1e2e;
+  --tn-border-light: #3b4261;
+  --tn-gutter: #3b4261;
+  --tn-fg: #c0caf5;
+  --tn-fg-dark: #a9b1d6;
+  --tn-comment: #565f89;
+  --tn-dark3: #545c7e;
+  --tn-dark5: #737aa2;
+}
+
+/* Tokyo Night Day: the light variant, for anyone reading in sunlight or
+   printing the page. */
+:root[data-theme='day'] {
+  --tn-bg: #e1e2e7;
+  --tn-bg-dark: #d6d8df;
+  --tn-bg-darker: #c4c8da;
+  --tn-bg-highlight: #cfd1d9;
+  --tn-bg-float: #e9e9ed;
+  --tn-border: #b6b9c6;
+  --tn-border-light: #b6b9c6;
+  --tn-gutter: #a1a6c5;
+
+  --tn-fg: #3760bf;
+  --tn-fg-bright: #1a1b26;
+  --tn-fg-dark: #40496b;
+  --tn-comment: #848cb5;
+  --tn-dark3: #6172b0;
+  --tn-dark5: #6172b0;
+
+  --tn-blue: #2e7de9;
+  --tn-cyan: #007197;
+  --tn-blue5: #006a83;
+  --tn-magenta: #9854f1;
+  --tn-green: #587539;
+  --tn-teal: #118c74;
+  --tn-orange: #b15c00;
+  --tn-yellow: #8c6c3e;
+  --tn-red: #f52a65;
+
+  --tn-blue-rgb: 46, 125, 233;
 }
 
 html {
@@ -113,7 +159,7 @@ ul {
 
 ::selection {
   background: rgba(var(--tn-blue-rgb), 0.3);
-  color: #fff;
+  color: var(--tn-fg-bright);
 }
 
 :focus-visible {
@@ -140,6 +186,12 @@ ul {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--tn-gutter);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: background-color 300ms ease, color 300ms ease;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
